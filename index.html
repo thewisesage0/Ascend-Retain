@@ -757,12 +757,12 @@
       }
       function createMessage(customer, tone) {
         if (tone === "Friendly") {
-          return "Hi " + customer.name.split(" ")[0] + ",\\n\\nI noticed it's been a little quieter in your workspace lately. I wanted to check in and see how things are going. Is there anything getting in the way, or something we could make easier for you?\\n\\nWe're here to help whenever you're ready.\\n\\n— The team";
+          return "Hi " + customer.name.split(" ")[0] + ",\n\nI noticed it's been a little quieter in your workspace lately. I wanted to check in and see how things are going. Is there anything getting in the way, or something we could make easier for you?\n\nWe're here to help whenever you're ready.\n\n— The team";
         }
         if (tone === "Concise") {
-          return "Hi " + customer.name.split(" ")[0] + ",\\n\\nNoticed you've been using your workspace less recently. Anything we can help you with? Reply here and we'll point you in the right direction.\\n\\n— The team";
+          return "Hi " + customer.name.split(" ")[0] + ",\n\nNoticed you've been using your workspace less recently. Anything we can help you with? Reply here and we'll point you in the right direction.\n\n— The team";
         }
-        return "Hi " + customer.name.split(" ")[0] + ",\\n\\nWe'd love to help you get more from your " + customer.plan + " plan. If a quick walkthrough or a tailored setup would help, reply to this message and we'll arrange one.\\n\\nThanks for being with us,\\nThe team";
+        return "Hi " + customer.name.split(" ")[0] + ",\n\nWe'd love to help you get more from your " + customer.plan + " plan. If a quick walkthrough or a tailored setup would help, reply to this message and we'll arrange one.\n\nThanks for being with us,\nThe team";
       }
       function openCustomer(id) {
         const customer = customers.find(function (entry) { return entry.id === Number(id); });
