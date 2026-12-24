@@ -4,6 +4,7 @@ import { motion } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { heroProducts } from "@/lib/products";
 import { silk } from "./bits";
+import { useStore } from "./store";
 
 type Box = { x: number; y: number; w: number };
 type Path = { a: Box; b: Box; end: number; max: number };
@@ -20,7 +21,8 @@ const at = ({ a, b }: Path, progress: number) => {
 export function Traveller({ active, onLanded, onLeave }: { active: number; onLanded: (v: boolean) => void; onLeave: (v: boolean) => void }) {
   const box = useRef<HTMLDivElement>(null);
   const [path, setPath] = useState<Path | null>(null);
-  const id = heroProducts[active].id;
+  const heroes = heroProducts(useStore());
+  const id = heroes[active].id;
 
   const measure = useCallback(() => {
     const slot = document.querySelector(`[data-slot="${id}"]`);
@@ -76,8 +78,8 @@ export function Traveller({ active, onLanded, onLeave }: { active: number; onLan
 
   return (
     <div ref={box} aria-hidden className="pointer-events-none absolute left-0 top-0 z-20 origin-top-left will-change-transform" style={{ width: path?.a.w ?? 0, aspectRatio: "5 / 7", visibility: "hidden" }}>
-      {/* All five stay loaded and ready, so changing slides never waits for a picture. */}
-      {heroProducts.map((p, i) => (
+      {/* They all stay loaded and ready, so changing slides never waits for a picture. */}
+      {heroes.map((p, i) => (
         <motion.div key={p.id} className="absolute inset-0" style={{ willChange: "transform, opacity" }} initial={i === 0 ? { x: "0%", y: "12%", scale: 0.86, opacity: 0 } : { x: "85%", opacity: 0 }}
           animate={i === active
             ? { x: i === 0 && !path ? "0%" : ["85%", "0%"], y: ["12%", "0%"], rotate: [20, 0], scale: [0.8, 1], opacity: 1, transition: { duration: 1, ease: silk, delay: 0.12, opacity: { duration: 0.35, delay: 0.12 } } }

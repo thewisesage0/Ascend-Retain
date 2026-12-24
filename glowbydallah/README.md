@@ -1,26 +1,54 @@
 # GlowbyDallah
 
-A skincare shop you can use two ways: on the website, or by chatting with ChatGPT or Claude. Both use the same products and prices, and both end in a Paystack payment link.
+A skincare shop you can use two ways: on the website, or by chatting with ChatGPT or Claude. Both use the same live products, and both end in a Paystack payment link. Products, stock and orders are kept in Supabase and managed at `/admin`.
 
-**It starts in demo mode.** The products, prices, ingredients and delivery fees are made up, and no money moves until you add a Paystack key.
+**It starts in test mode.** Orders are saved, but no money moves until both secret keys below are added.
 
 ## Run it
 
 ```bash
+cp .env.example .env.local   # then fill in the two Supabase values
 pnpm install
-pnpm dev        # http://localhost:3000
-pnpm test       # store rules and checkout
+pnpm dev                     # http://localhost:3000
+pnpm test                    # shop rules and checkout
 pnpm typecheck
 ```
 
-## Make it real
+A new database needs the files in `supabase/migrations`, run in order.
 
-1. **Products:** edit `lib/products.ts`. The site, the checkout and the AI shop all update together.
-2. **Images:** replace the files in `public/img`. The bottles are 3D renders made for this demo. The portraits are Pexels stock photos.
-3. **Payments:** in Vercel, open the project, then Settings, then Environment Variables. Add `PAYSTACK_SECRET_KEY`, starting with a `sk_test_` key, and redeploy.
-4. **Google:** remove the `robots` line in `app/layout.tsx` when the real products are in.
+## Set up the admin login
 
-Paid orders appear in the Paystack dashboard with the items, phone number and delivery address.
+1. In Supabase, open the project, then Authentication, then Users. Choose **Add user**, then **Create new user**.
+2. Enter the email and a strong password, and keep **Auto confirm user** on.
+3. Only emails on the admin list get in. To add someone, run this in the Supabase SQL editor, using lower case:
+
+```sql
+insert into private.admins (email) values ('person@example.com');
+```
+
+To remove someone, delete their row from `private.admins`.
+
+## Take real payments
+
+1. In Vercel, open the project, then Settings, then Environment Variables. Add these two, then redeploy:
+   - `PAYSTACK_SECRET_KEY`: from Paystack, Settings, API Keys. Start with the `sk_test_` key.
+   - `SUPABASE_SECRET_KEY`: from Supabase, Project Settings, API Keys (starts with `sb_secret_`).
+2. In Paystack, set the webhook URL to `https://<your-site>/api/paystack/webhook`. This records an order even if the shopper closes the page after paying.
+3. Buy something with a Paystack test card. Check that it shows under **To do** in `/admin` and that the stock went down.
+4. Swap in the `sk_live_` key and redeploy.
+
+Never put these two keys in the code or in a chat.
+
+## Run the shop
+
+| Job | Where |
+| --- | --- |
+| Change prices, stock, words or photos | `/admin`, Products |
+| Pack and ship | `/admin`, Orders, **To do**. Never ship from **Not paid** or **Test**. |
+| Change delivery prices | `/admin`, Settings |
+| Show the shop on Google | `/admin`, Settings, once the real products are in |
+
+If two people pay for the last item at the same moment, the second order carries a "Not enough stock" note. Contact that customer to refund or swap.
 
 ## Connect ChatGPT or Claude
 

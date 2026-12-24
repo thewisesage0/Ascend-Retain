@@ -2,8 +2,9 @@
 import Image from "next/image";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll, useTransform, type MotionValue } from "motion/react";
 import { useRef, useState } from "react";
-import { getProduct } from "@/lib/products";
+import { byStep } from "@/lib/products";
 import { Drop, silk, worldVars } from "./bits";
+import { useStore } from "./store";
 
 const WORDS = "Soft skin is not a finish line. It is four slow minutes that belong to you, before the day asks for anything.".split(" ");
 
@@ -12,14 +13,18 @@ function Word({ children, p, from, to }: { children: string; p: MotionValue<numb
   return <motion.span style={{ opacity }}>{children} </motion.span>;
 }
 
+// Each id is a routine_step, so the bottle shown is whichever product fills that step.
 const STEPS = [
-  { id: "petal-wash", title: "Wash", text: "One full minute. Small circles. Let the day slide off.", photo: "/img/laugh.jpg", alt: "Woman laughing with cleanser on her face", pos: "object-[50%_20%]" },
-  { id: "dew-drop", title: "Drench", text: "Three drops on damp skin. Press, never rub.", photo: "/img/drop.jpg", alt: "Woman applying serum under her eye", pos: "object-[50%_30%]" },
-  { id: "cloud-cream", title: "Cushion", text: "A little cream, warmed between your fingers.", photo: "/img/apply.jpg", alt: "Woman smoothing cream onto her cheek", pos: "object-[50%_30%]" },
-  { id: "halo-mist", title: "Exhale", text: "Close your eyes. Mist twice. Stay there a second.", photo: "/img/profile.jpg", alt: "Woman resting with her eyes closed", pos: "object-[70%_25%]" },
+  { id: 1, title: "Wash", text: "One full minute. Small circles. Let the day slide off.", photo: "/img/laugh.jpg", alt: "Woman laughing with cleanser on her face", pos: "object-[50%_20%]" },
+  { id: 3, title: "Drench", text: "Three drops on damp skin. Press, never rub.", photo: "/img/drop.jpg", alt: "Woman applying serum under her eye", pos: "object-[50%_30%]" },
+  { id: 4, title: "Cushion", text: "A little cream, warmed between your fingers.", photo: "/img/apply.jpg", alt: "Woman smoothing cream onto her cheek", pos: "object-[50%_30%]" },
+  { id: 2, title: "Exhale", text: "Close your eyes. Mist twice. Stay there a second.", photo: "/img/profile.jpg", alt: "Woman resting with her eyes closed", pos: "object-[70%_25%]" },
 ];
 
+const PINK = ["#fff0f5", "#ffb9ce", "#ff7ea4"];
+
 export function Ritual() {
+  const shop = useStore();
   const quote = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const [i, setI] = useState(0);
@@ -47,16 +52,15 @@ export function Ritual() {
         <div className="sticky top-0 h-svh overflow-hidden p-3 md:p-5">
           <div className="relative h-full overflow-hidden rounded-[40px] md:rounded-[56px]">
             {STEPS.map((s, n) => {
-              const p = getProduct(s.id)!;
+              const p = byStep(shop, s.id);
               return (
-                <motion.div key={s.id} aria-hidden={n !== i} className="ritual-panel absolute inset-0 overflow-hidden rounded-[40px] md:rounded-[56px]" style={{ ...worldVars(p), willChange: "transform", visibility: Math.abs(n - i) < 2 ? "visible" : "hidden" }} initial={false}
+                <motion.div key={s.id} aria-hidden={n !== i} className="ritual-panel absolute inset-0 overflow-hidden rounded-[40px] md:rounded-[56px]" style={{ ...worldVars(p ?? { world: PINK }), willChange: "transform", visibility: Math.abs(n - i) < 2 ? "visible" : "hidden" }} initial={false}
                   animate={{ y: n <= i ? "0%" : "102%" }} transition={{ duration: 1, ease: silk }}>
                   <div className="ritual-photo absolute inset-x-0 top-0 h-[62%] md:inset-y-0 md:left-auto md:h-full md:w-[56%]">
                     <Image src={s.photo} alt={s.alt} fill sizes="(max-width: 768px) 100vw, 56vw" className={`object-cover ${s.pos}`} />
                   </div>
                   <motion.div className="absolute bottom-[4%] right-[3%] h-[34%] w-[34%] md:bottom-[6%] md:left-[38%] md:right-auto md:h-[52%] md:w-[24%]" animate={n === i ? { y: 0, rotate: 0, opacity: 1 } : { y: 180, rotate: 16, opacity: 0 }} transition={{ duration: 1.4, ease: silk, delay: n === i ? 0.35 : 0 }}>
-                    <i aria-hidden className="floor-shadow" />
-                    <Image src={p.image} alt="" fill unoptimized className="object-contain object-bottom" />
+                    {p && <><i aria-hidden className="floor-shadow" /><Image src={p.image} alt="" fill unoptimized className="object-contain object-bottom" /></>}
                   </motion.div>
                   <div className="absolute bottom-[19%] left-6 max-w-[56%] md:bottom-auto md:left-[6%] md:top-[30%] md:max-w-[34%]">
                     <div className="overflow-hidden pb-[.16em]"><motion.h2 className="text-[clamp(2.3rem,6.4vw,6.4rem)]" animate={{ y: n === i ? 0 : "115%" }} transition={{ duration: 1.1, ease: silk, delay: 0.25 }}>{s.title}</motion.h2></div>

@@ -2,10 +2,11 @@
 import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
 import { useState } from "react";
-import { money } from "@/lib/products";
-import { routine, type Feel, type Goal } from "@/lib/shop";
+import { money, type Feel, type Goal } from "@/lib/products";
+import { routine } from "@/lib/shop";
 import { useBag } from "./bag";
 import { Rise, silk, worldVars } from "./bits";
+import { useStore } from "./store";
 
 const FEEL: [Feel, string, string][] = [
   ["dry", "Tight or flaky", "Your skin asks for water by noon."], ["oily", "Shiny by lunch", "Mostly the forehead and nose."],
@@ -28,9 +29,10 @@ export function Match() {
   const [goal, setGoal] = useState<Goal | null>(null);
   const [hover, setHover] = useState<string | null>(null);
   const { add } = useBag();
+  const shop = useStore();
   const step = !feel ? 0 : !goal ? 1 : 2;
   const lit = hover ?? goal ?? feel;
-  const picks = feel && goal ? routine(feel, goal) : [];
+  const picks = feel && goal ? routine(shop, feel, goal) : [];
   const total = picks.reduce((s, r) => s + r.product.price, 0);
 
   return (
@@ -73,7 +75,7 @@ export function Match() {
                   </>
                 ) : (
                   <>
-                    <p className="mb-5 text-lg">Your routine, in order:</p>
+                    <p className="mb-5 text-lg">{picks.length ? "Your routine, in order:" : "We are restocking. Please check back soon."}</p>
                     <ol className="space-y-2.5">
                       {picks.map(({ product: p, why }, i) => (
                         <motion.li key={p.id} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 + i * 0.1, duration: 0.7, ease: silk }} className="glass flex items-center gap-4 rounded-3xl p-2.5 pr-5">
@@ -84,7 +86,7 @@ export function Match() {
                       ))}
                     </ol>
                     <div className="mt-6 flex flex-wrap items-center gap-4">
-                      <button className="btn btn-ink" onClick={() => add(picks.map((r) => r.product.id))}>Add all for {money(total)}</button>
+                      <button className="btn btn-ink" disabled={!picks.length} onClick={() => add(picks.map((r) => r.product.id))}>Add all for {money(total)}</button>
                       <button className="min-h-11 underline underline-offset-4" onClick={() => { setFeel(null); setGoal(null); }}>Start again</button>
                     </div>
                   </>

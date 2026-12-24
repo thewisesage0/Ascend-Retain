@@ -2,16 +2,20 @@
 import Image from "next/image";
 import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
-import { FREE_DELIVERY_FROM, getProduct, money } from "@/lib/products";
-import { quote, type Line } from "@/lib/shop";
+import { getProduct, limit, money } from "@/lib/products";
+import { quote, tidy, type Line } from "@/lib/shop";
 import { silk, worldVars } from "./bits";
+import { useStore } from "./store";
 
 type BagApi = { count: number; add: (ids: string[]) => void; open: () => void; clear: () => void };
 const Ctx = createContext<BagApi>(null!);
 export const useBag = () => useContext(Ctx);
 
 export function Bag({ children }: { children: ReactNode }) {
-  const [items, setItems] = useState<Line[]>([]);
+  const shop = useStore();
+  const [saved, setItems] = useState<Line[]>([]);
+  // Stock can change between visits, so the bag only ever shows what can still be bought.
+  const items = tidy(shop, saved);
   const [ready, setReady] = useState(false);
   const [step, setStep] = useState<"bag" | "details">("bag");
   const [busy, setBusy] = useState(false);
@@ -21,28 +25,28 @@ export function Bag({ children }: { children: ReactNode }) {
   useEffect(() => {
     try {
       const saved = JSON.parse(localStorage.getItem("glow-bag") ?? "[]") as Line[];
-      setItems(saved.filter((l) => getProduct(l.id) && Number.isInteger(l.quantity) && l.quantity > 0 && l.quantity <= 20));
+      setItems(tidy(shop, saved));
     } catch { /* a broken saved bag is just an empty bag */ }
     setReady(true);
     const back = (e: PageTransitionEvent) => e.persisted && setBusy(false);
     addEventListener("pageshow", back);
     return () => removeEventListener("pageshow", back);
   }, []);
-  useEffect(() => { if (ready) localStorage.setItem("glow-bag", JSON.stringify(items)); }, [items, ready]);
+  useEffect(() => { if (ready) localStorage.setItem("glow-bag", JSON.stringify(saved)); }, [saved, ready]);
 
   const open = () => { setStep("bag"); setError(""); if (!dlg.current?.open) dlg.current?.showModal(); };
   const close = () => dlg.current?.close();
   const change = (id: string, by: number) =>
-    setItems((s) => s.map((l) => (l.id === id ? { ...l, quantity: Math.min(20, l.quantity + by) } : l)).filter((l) => l.quantity > 0));
+    setItems((s) => tidy(shop, tidy(shop, s).map((l) => (l.id === id ? { ...l, quantity: l.quantity + by } : l))));
   const add = (ids: string[]) => {
     setItems((s) => {
       const next = s.map((l) => ({ ...l }));
       for (const id of ids) {
         const hit = next.find((l) => l.id === id);
-        if (hit) hit.quantity = Math.min(20, hit.quantity + 1);
+        if (hit) hit.quantity += 1;
         else next.push({ id, quantity: 1 });
       }
-      return next;
+      return tidy(shop, next);
     });
     document.querySelectorAll<HTMLDialogElement>("dialog.modal[open]").forEach((d) => d.close());
     open();
@@ -65,9 +69,9 @@ export function Bag({ children }: { children: ReactNode }) {
     }
   }
 
-  const q = items.length ? quote(items) : null;
+  const q = items.length ? quote(shop, items) : null;
   const count = items.reduce((s, l) => s + l.quantity, 0);
-  const left = q ? Math.max(0, FREE_DELIVERY_FROM - q.subtotal) : 0;
+  const left = q ? Math.max(0, shop.settings.free_delivery_from - q.subtotal) : 0;
 
   return (
     <MotionConfig reducedMotion="user">
@@ -83,20 +87,20 @@ export function Bag({ children }: { children: ReactNode }) {
             {!q ? (
               <div className="grid flex-1 place-content-center gap-5 px-8 text-center">
                 <p className="display text-xl">Nothing here yet.</p>
-                <button className="btn btn-ink" onClick={() => { close(); document.getElementById("shop")?.scrollIntoView({ behavior: "smooth" }); }}>See the five</button>
+                <button className="btn btn-ink" onClick={() => { close(); document.getElementById("shop")?.scrollIntoView({ behavior: "smooth" }); }}>See the shop</button>
               </div>
             ) : step === "bag" ? (
               <>
                 <div className="mx-6 rounded-2xl bg-blush p-4 text-sm">
                   <p>{left ? <>Add <b>{money(left)}</b> more for free delivery.</> : <b>Delivery is on us.</b>}</p>
                   <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-petal">
-                    <motion.div className="h-full origin-left rounded-full bg-linear-to-r from-rose to-hot" initial={false} animate={{ scaleX: Math.min(1, q.subtotal / FREE_DELIVERY_FROM) }} transition={{ duration: 0.9, ease: silk }} />
+                    <motion.div className="h-full origin-left rounded-full bg-linear-to-r from-rose to-hot" initial={false} animate={{ scaleX: Math.min(1, q.subtotal / Math.max(1, shop.settings.free_delivery_from)) }} transition={{ duration: 0.9, ease: silk }} />
                   </div>
                 </div>
                 <ul className="flex-1 space-y-4 overflow-auto px-6 py-5">
                   <AnimatePresence initial={false}>
                     {q.lines.map((l) => {
-                      const p = getProduct(l.id)!;
+                      const p = getProduct(shop, l.id)!;
                       return (
                         <motion.li key={l.id} layout exit={{ opacity: 0, x: 80 }} transition={{ duration: 0.5, ease: silk }} className="flex items-center gap-4">
                           <div className="card !rounded-2xl grid grid-cols-1 grid-rows-1 size-24 shrink-0 place-items-center p-2" style={worldVars(p)}>
@@ -108,7 +112,7 @@ export function Bag({ children }: { children: ReactNode }) {
                             <div className="mt-2 inline-flex items-center rounded-full bg-blush">
                               <button className="size-11 rounded-full text-lg" aria-label={`Remove one ${p.name}`} onClick={() => change(l.id, -1)}>−</button>
                               <span className="w-6 text-center tabular-nums">{l.quantity}</span>
-                              <button className="size-11 rounded-full text-lg" aria-label={`Add one ${p.name}`} onClick={() => change(l.id, 1)}>+</button>
+                              <button className="size-11 rounded-full text-lg disabled:opacity-30" disabled={l.quantity >= limit(p)} aria-label={`Add one ${p.name}`} onClick={() => change(l.id, 1)}>+</button>
                             </div>
                           </div>
                           <p className="tabular-nums">{money(l.total)}</p>

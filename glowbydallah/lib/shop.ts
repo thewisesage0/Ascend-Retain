@@ -1,4 +1,4 @@
-import { DELIVERY_FEE, FREE_DELIVERY_FROM, getProduct, products, type Product } from "./products.ts";
+import { getProduct, limit, type Feel, type Goal, type Product, type Shop } from "./products.ts";
 
 export type Line = { id: string; quantity: number };
 export type Quote = {
@@ -10,30 +10,31 @@ export type Quote = {
 
 export class ShopError extends Error {}
 
-/** Prices always come from the catalogue, never from the browser or the AI. */
-export function quote(items: Line[]): Quote {
-  const merged = new Map<string, number>();
-  for (const { id, quantity } of items) merged.set(id, (merged.get(id) ?? 0) + quantity);
-  if (!merged.size) throw new ShopError("The bag is empty.");
+/** Drops products that are gone or sold out, and lowers quantities to what is left. */
+export const tidy = (shop: Shop, items: Line[]): Line[] =>
+  items.flatMap(({ id, quantity }) => {
+    const p = getProduct(shop, id);
+    const n = p && Number.isInteger(quantity) ? Math.min(quantity, limit(p)) : 0;
+    return n > 0 ? [{ id, quantity: n }] : [];
+  });
 
-  const lines = [...merged].map(([id, quantity]) => {
-    const p = getProduct(id);
-    if (!p) throw new ShopError(`There is no product called "${id}".`);
-    if (!Number.isInteger(quantity) || quantity < 1 || quantity > 20)
-      throw new ShopError("Choose between 1 and 20 of each product.");
+/** The total shown in the bag. The database works it out again when the order is placed. */
+export function quote({ products, settings }: Shop, items: Line[]): Quote {
+  const lines = items.map(({ id, quantity }) => {
+    const p = products.find((x) => x.id === id)!;
     return { id, name: p.name, quantity, unitPrice: p.price, total: p.price * quantity };
   });
   const subtotal = lines.reduce((s, l) => s + l.total, 0);
-  const delivery = subtotal >= FREE_DELIVERY_FROM ? 0 : DELIVERY_FEE;
+  const delivery = subtotal >= settings.free_delivery_from ? 0 : settings.delivery_fee;
   return { lines, subtotal, delivery, total: subtotal + delivery };
 }
 
-export function searchProducts(q: { query?: string; maxPrice?: number }): Product[] {
+export function searchProducts(shop: Shop, q: { query?: string; maxPrice?: number }): Product[] {
   const words = (q.query ?? "").toLowerCase().split(/[^a-z]+/).filter((w) => w.length > 2);
-  return products
+  return shop.products
     .filter((p) => q.maxPrice === undefined || p.price <= q.maxPrice)
     .map((p) => {
-      const text = [p.name, p.kind, p.about, p.line, ...p.ingredients, ...p.goodFor].join(" ").toLowerCase();
+      const text = [p.name, p.kind, p.about, p.line, ...p.ingredients, ...p.good_for].join(" ").toLowerCase();
       return { p, score: words.filter((w) => text.includes(w)).length };
     })
     .filter(({ score }) => !words.length || score > 0)
@@ -41,22 +42,17 @@ export function searchProducts(q: { query?: string; maxPrice?: number }): Produc
     .map(({ p }) => p);
 }
 
-export const FEELS = ["dry", "oily", "sensitive", "balanced"] as const;
-export const GOALS = ["glow", "calm", "clear", "soft"] as const;
-export type Feel = (typeof FEELS)[number];
-export type Goal = (typeof GOALS)[number];
+const WHY = ["", "A soft clean first, so the rest can sink in.", "A cool, gentle reset during the day.", "The step your skin will notice most.", "Keeps all of that softness in.", "Carries the softness below your chin."];
 
-/** Simple matching rules. Not a skin analysis and not medical advice. */
-export function routine(feel: Feel, goal: Goal): { product: Product; why: string }[] {
-  const pick = (id: string, why: string) => ({ product: getProduct(id)!, why });
-  const out = [
-    pick("petal-wash", feel === "oily" ? "Lifts oil without that tight feeling." : "A soft clean first, so the rest can sink in."),
-  ];
-  if (goal === "glow" || goal === "clear" || feel === "dry")
-    out.push(pick("dew-drop", feel === "oily" ? "Light water, no weight." : "A drink of water for thirsty skin."));
-  if (goal === "calm" || feel === "oily" || feel === "sensitive")
-    out.push(pick("halo-mist", "A cool, gentle reset during the day."));
-  if (feel !== "oily" || goal === "soft") out.push(pick("cloud-cream", "Keeps all of that softness in."));
-  if (goal === "soft") out.push(pick("silk-balm", "Carries the softness below your chin."));
-  return out;
+/** Simple matching on the tags set in the admin page. Not a skin analysis and not medical advice. */
+export function routine(shop: Shop, feel: Feel, goal: Goal): { product: Product; why: string }[] {
+  const score = (p: Product) => (p.good_for.includes(goal) ? 2 : 0) + (p.good_for.includes(feel) ? 1 : 0);
+  const best = [1, 2, 3, 4, 5].flatMap((step) => {
+    const [top] = shop.products.filter((p) => p.routine_step === step && p.stock > 0).sort((a, b) => score(b) - score(a));
+    return top ? [top] : [];
+  });
+  // Cleansing suits everyone. Everything else has to match an answer.
+  let picks = best.filter((p) => p.routine_step === 1 || score(p) > 0);
+  if (picks.length < 2) picks = best.slice(0, 2);
+  return picks.map((product) => ({ product, why: WHY[product.routine_step!] }));
 }

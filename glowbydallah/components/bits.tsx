@@ -4,7 +4,7 @@ import type { CSSProperties, ReactNode } from "react";
 import type { Product } from "@/lib/products";
 
 export const silk = [0.22, 1, 0.36, 1] as const;
-export const worldVars = (p: Product) => ({ "--w1": p.world[0], "--w2": p.world[1], "--w3": p.world[2] }) as CSSProperties;
+export const worldVars = (p: Pick<Product, "world">) => ({ "--w1": p.world[0], "--w2": p.world[1], "--w3": p.world[2] }) as CSSProperties;
 
 export function Drop({ className = "" }: { className?: string }) {
   return (

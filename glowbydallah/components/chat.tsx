@@ -2,12 +2,11 @@
 import Image from "next/image";
 import { AnimatePresence, motion, useInView } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { getProduct, money } from "@/lib/products";
+import { byStep, money } from "@/lib/products";
 import { quote } from "@/lib/shop";
 import { Drop, FadeUp, Rise, silk, worldVars } from "./bits";
+import { useStore } from "./store";
 
-const serum = getProduct("dew-drop")!;
-const order = quote([{ id: "dew-drop", quantity: 1 }]);
 const GUIDE = {
   ChatGPT: ["Open Settings, then the apps or connectors page.", "Turn on developer mode if you are asked, and create a new app.", "Paste the store link and choose no sign-in.", "Start a chat and ask for GlowbyDallah."],
   Claude: ["Open Settings, then Connectors.", "Choose to add a custom connector.", "Paste the store link and save.", "Start a chat and ask for GlowbyDallah."],
@@ -15,6 +14,10 @@ const GUIDE = {
 type App = keyof typeof GUIDE;
 
 export function Chat() {
+  const shop = useStore();
+  const serum = byStep(shop, 3) ?? shop.products[0];
+  const order = quote(shop, [{ id: serum.id, quantity: 1 }]);
+  const budget = Math.ceil((serum.price + 1) / 5000) * 5000;
   const ref = useRef<HTMLDivElement>(null);
   const seen = useInView(ref, { amount: 0.4 });
   const [n, setN] = useState(0);
@@ -59,16 +62,16 @@ export function Chat() {
           </FadeUp>
         </div>
 
-        <motion.div ref={ref} role="img" aria-label="Example chat: a shopper asks for a serum and gets a Paystack payment link" className="mx-auto w-full max-w-[440px]" initial={{ opacity: 0, y: 90, rotate: 5 }} whileInView={{ opacity: 1, y: 0, rotate: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 1.4, ease: silk }}>
+        <motion.div ref={ref} role="img" aria-label="Example chat: a shopper asks for a product and gets a Paystack payment link" className="mx-auto w-full max-w-[440px]" initial={{ opacity: 0, y: 90, rotate: 5 }} whileInView={{ opacity: 1, y: 0, rotate: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 1.4, ease: silk }}>
           <div className="glass flex h-[640px] flex-col rounded-[44px] p-5" aria-hidden>
             <p className="flex items-center justify-center gap-2 pb-4 text-sm font-semibold"><Drop className="size-4 text-hot" /> GlowbyDallah is connected</p>
             <div className="flex flex-1 flex-col justify-end gap-3 overflow-hidden">
               <AnimatePresence initial={false}>
-                {n >= 1 && <Bubble key="a" me>My skin feels so dry. Anything under ₦20,000?</Bubble>}
+                {n >= 1 && <Bubble key="a" me>My skin feels so dry. Anything under {money(budget)}?</Bubble>}
                 {n === 2 && <Typing key="t1" />}
                 {n >= 3 && (
                   <Bubble key="b">
-                    Try Dew Drop. It is a light serum with hyaluronic acid.
+                    Try {serum.name}. {serum.line}
                     <span className="mt-3 flex items-center gap-3 rounded-2xl bg-blush p-2 pr-4">
                       <span className="card !rounded-xl grid grid-cols-1 grid-rows-1 h-20 w-16 place-items-center p-1.5" style={worldVars(serum)}><Image src={serum.image} alt="" width={60} height={80} unoptimized className="h-full w-full object-contain" /></span>
                       <span><b className="block">{serum.name}</b><span className="text-sm">{money(serum.price)}</span></span>

@@ -1,11 +1,13 @@
 "use client";
 import Image from "next/image";
 import { useRef, useState } from "react";
-import { money, products, type Product } from "@/lib/products";
+import { money, type Product } from "@/lib/products";
 import { useBag } from "./bag";
 import { FadeUp, Rise, worldVars } from "./bits";
+import { useStore } from "./store";
 
 export function Shop({ hidden }: { hidden: string | null }) {
+  const { products } = useStore();
   const [view, setView] = useState<Product>(products[0]);
   const dlg = useRef<HTMLDialogElement>(null);
   const { add } = useBag();
@@ -14,7 +16,7 @@ export function Shop({ hidden }: { hidden: string | null }) {
   return (
     <section id="shop" className="mx-auto max-w-[1500px] px-4 pt-24 pb-28 md:px-10 md:pt-36">
       <div className="mb-12 flex flex-wrap items-end justify-between gap-6 px-1">
-        <Rise lines={["Five essentials.", <span key="b" className="text-hot">One quiet glow.</span>]} className="text-[clamp(2rem,5.2vw,5rem)]" />
+        <Rise lines={["The essentials.", <span key="b" className="text-hot">One quiet glow.</span>]} className="text-[clamp(2rem,5.2vw,5rem)]" />
         <FadeUp className="max-w-[34ch] text-soft">A small shelf on purpose. Each one has a single job, and they all get along.</FadeUp>
       </div>
 
@@ -23,7 +25,7 @@ export function Shop({ hidden }: { hidden: string | null }) {
           <li key={p.id} className="card group flex flex-col" style={worldVars(p)}>
             <button className="flex flex-1 flex-col text-left" onClick={() => show(p)} aria-label={`See ${p.name}, ${money(p.price)}`}>
               <span className="grid w-full flex-1 place-items-center px-4 pt-8 md:pt-12">
-                <span data-slot={p.id} className={`relative block ${p.id === "full-glow" ? "aspect-square w-[96%]" : "aspect-[5/7] w-[74%] md:w-[62%]"}`}>
+                <span data-slot={p.id} className={`relative block ${!p.in_hero ? "aspect-square w-[96%]" : "aspect-[5/7] w-[74%] md:w-[62%]"}`}>
                   <Image src={p.image} alt="" fill unoptimized className={`shot object-contain ${hidden === p.id ? "invisible" : ""}`} />
                 </span>
               </span>
@@ -33,8 +35,8 @@ export function Shop({ hidden }: { hidden: string | null }) {
               </span>
             </button>
             <div className="flex items-center justify-between gap-2 px-4 pb-4 md:px-7 md:pb-7">
-              <span className="font-semibold tabular-nums">{money(p.price)}</span>
-              <button className="grid size-12 place-items-center rounded-full bg-white text-2xl font-light transition duration-500 ease-silk hover:rotate-90 hover:bg-ink hover:text-white" aria-label={`Add ${p.name} to bag`} onClick={() => add([p.id])}>+</button>
+              <span className="leading-tight"><b className="font-semibold tabular-nums">{money(p.price)}</b>{p.stock <= 5 && <span className="block text-sm">{p.stock ? `Only ${p.stock} left` : "Sold out"}</span>}</span>
+              <button className="grid size-12 place-items-center rounded-full bg-white text-2xl font-light transition duration-500 ease-silk hover:rotate-90 hover:bg-ink hover:text-white disabled:pointer-events-none disabled:opacity-40" disabled={!p.stock} aria-label={`Add ${p.name} to bag`} onClick={() => add([p.id])}>+</button>
             </div>
           </li>
         ))}
@@ -50,13 +52,12 @@ export function Shop({ hidden }: { hidden: string | null }) {
               <h3 className="text-3xl md:text-4xl">{view.name}</h3>
               <button className="grid size-11 shrink-0 place-items-center rounded-full bg-blush" aria-label="Close" onClick={() => dlg.current?.close()}>✕</button>
             </div>
-            <p className="mt-2 text-soft">{view.kind}, {view.size}</p>
+            <p className="mt-2 text-soft">{[view.kind, view.size].filter(Boolean).join(", ")}</p>
             <p className="mt-6 text-lg leading-relaxed">{view.about}</p>
-            <h4 className="mt-6 font-semibold">How to use it</h4>
-            <p className="mt-1">{view.how}</p>
-            <h4 className="mt-6 font-semibold">What is inside</h4>
+            {view.how && <><h4 className="mt-6 font-semibold">How to use it</h4><p className="mt-1">{view.how}</p></>}
+            {view.ingredients.length > 0 && <h4 className="mt-6 font-semibold">What is inside</h4>}
             <ul className="mt-2 flex flex-wrap gap-2">{view.ingredients.map((i) => <li key={i} className="rounded-full bg-blush px-4 py-2 text-sm">{i}</li>)}</ul>
-            <button className="btn btn-ink mt-8 w-full md:mt-auto" onClick={() => add([view.id])}>Add to bag for {money(view.price)}</button>
+            <button className="btn btn-ink mt-8 w-full md:mt-auto" disabled={!view.stock} onClick={() => add([view.id])}>{view.stock ? `Add to bag for ${money(view.price)}` : "Sold out"}</button>
           </div>
         </div>
       </dialog>

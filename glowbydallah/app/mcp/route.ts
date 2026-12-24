@@ -1,13 +1,15 @@
 import { createMcpHandler } from "mcp-handler";
 import { z } from "zod";
 import { createOrder, isDemo, orderStatus, siteUrl } from "@/lib/checkout";
-import { getProduct, money, type Product } from "@/lib/products";
+import { loadShop } from "@/lib/db";
+import { FEELS, getProduct, GOALS, money, type Product } from "@/lib/products";
 import { customerSchema, itemsSchema } from "@/lib/schema";
-import { FEELS, GOALS, routine, searchProducts, ShopError } from "@/lib/shop";
+import { routine, searchProducts, ShopError } from "@/lib/shop";
 
 const view = (p: Product) => ({
   id: p.id, name: p.name, type: p.kind, size: p.size, price: money(p.price), about: p.about,
-  how_to_use: p.how, key_ingredients: p.ingredients, image: siteUrl() + p.image,
+  how_to_use: p.how, key_ingredients: p.ingredients, image: new URL(p.image, siteUrl()).href,
+  in_stock: p.stock > 0, ...(p.stock > 0 && p.stock <= 5 ? { only_left: p.stock } : {}),
 });
 const reply = (data: Record<string, unknown>) => ({
   content: [{ type: "text" as const, text: JSON.stringify(data, null, 2) }],
@@ -26,7 +28,7 @@ const handler = createMcpHandler(
         max_price: z.number().positive().optional().describe("Highest price in naira"),
       }),
       annotations: readOnly,
-    }, async ({ query, max_price }) => reply({ products: searchProducts({ query, maxPrice: max_price }).map(view) }));
+    }, async ({ query, max_price }) => reply({ products: searchProducts(await loadShop(), { query, maxPrice: max_price }).map(view) }));
 
     server.registerTool("get_product", {
       title: "Get one product",
@@ -34,7 +36,7 @@ const handler = createMcpHandler(
       inputSchema: z.object({ id: z.string() }),
       annotations: readOnly,
     }, async ({ id }) => {
-      const p = getProduct(id);
+      const p = getProduct(await loadShop(), id);
       return p ? reply(view(p)) : fail(`No product with the id "${id}". Use search_products to see the ids.`);
     });
 
@@ -44,7 +46,7 @@ const handler = createMcpHandler(
       inputSchema: z.object({ skin_feels: z.enum(FEELS), wants: z.enum(GOALS) }),
       annotations: readOnly,
     }, async ({ skin_feels, wants }) =>
-      reply({ routine: routine(skin_feels, wants).map(({ product, why }) => ({ ...view(product), why })) }));
+      reply({ routine: routine(await loadShop(), skin_feels, wants).map(({ product, why }) => ({ ...view(product), why })) }));
 
     server.registerTool("create_checkout", {
       title: "Create a payment link",
@@ -61,7 +63,7 @@ const handler = createMcpHandler(
           items: o.quote.lines.map((l) => `${l.quantity} x ${l.name}: ${money(l.total)}`),
           delivery: o.quote.delivery ? money(o.quote.delivery) : "Free",
           total: money(o.quote.total),
-          note: o.demo ? "DEMO STORE: tell the shopper this is a demo link and no money will be taken." : "The order is placed once payment succeeds.",
+          note: o.demo ? "TEST MODE: tell the shopper this is a test link, no money will be taken and nothing will be shipped." : "The order is placed once payment succeeds.",
         });
       } catch (e) {
         if (e instanceof ShopError) return fail(e.message);
@@ -80,10 +82,10 @@ const handler = createMcpHandler(
     });
   },
   {
-    serverInfo: { name: "glowbydallah", version: "1.0.0" },
+    serverInfo: { name: "glowbydallah", version: "2.0.0" },
     instructions:
       "You help people shop GlowbyDallah skincare. Prices are in Nigerian naira. Do not promise medical results." +
-      (isDemo() ? " This store is in demo mode: products are samples and no money is taken." : ""),
+      (isDemo() ? " This store is in test mode: no money is taken and nothing is shipped." : ""),
   },
 );
 

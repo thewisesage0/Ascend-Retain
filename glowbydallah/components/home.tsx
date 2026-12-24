@@ -3,7 +3,7 @@ import Lenis from "lenis";
 import "lenis/dist/lenis.css";
 import { motion, useScroll, useTransform } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { DELIVERY_FEE, FREE_DELIVERY_FROM, heroProducts, money } from "@/lib/products";
+import { heroProducts, money } from "@/lib/products";
 import { useBag } from "./bag";
 import { Drop } from "./bits";
 import { Chat } from "./chat";
@@ -11,6 +11,7 @@ import { Hero } from "./hero";
 import { Match } from "./match";
 import { Ritual } from "./ritual";
 import { Shop } from "./shop";
+import { useStore } from "./store";
 import { Traveller } from "./traveller";
 
 const LINKS = [["Shop", "#shop"], ["Skin match", "#match"], ["Ritual", "#ritual"], ["Ask AI", "#ask"]];
@@ -20,6 +21,7 @@ export function Home({ demo }: { demo: boolean }) {
   const [landed, setLanded] = useState(false);
   const [away, setAway] = useState(false);
   const { count, open } = useBag();
+  const heroes = heroProducts(useStore());
 
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -29,6 +31,8 @@ export function Home({ demo }: { demo: boolean }) {
     document.querySelectorAll("dialog").forEach((d) => mo.observe(d, { attributes: true, attributeFilter: ["open"] }));
     return () => { mo.disconnect(); lenis.destroy(); };
   }, []);
+
+  if (!heroes.length) return <main className="grid min-h-svh place-content-center bg-petal p-6 text-center"><h1 className="text-3xl">glowbydallah</h1><p className="mt-4 text-lg">The shelf is being filled. Come back soon.</p></main>;
 
   return (
     <>
@@ -46,7 +50,7 @@ export function Home({ demo }: { demo: boolean }) {
       <main id="top" className="relative">
         <Hero active={active} setActive={setActive} still={away} />
         <Traveller active={active} onLanded={setLanded} onLeave={setAway} />
-        <Shop hidden={landed ? null : heroProducts[active].id} />
+        <Shop hidden={landed ? null : heroes[active].id} />
         <Match />
         <Ritual />
         <Chat />
@@ -58,6 +62,7 @@ export function Home({ demo }: { demo: boolean }) {
 
 function Footer({ demo }: { demo: boolean }) {
   const ref = useRef<HTMLElement>(null);
+  const { settings } = useStore();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end end"] });
   const y = useTransform(scrollYProgress, [0, 1], ["70%", "0%"]);
   return (
@@ -66,9 +71,9 @@ function Footer({ demo }: { demo: boolean }) {
         <p className="display max-w-[14ch] text-[clamp(1.8rem,3.6vw,3.4rem)]">Go easy on your skin. It is the only one.</p>
         <nav aria-label="Footer"><ul className="space-y-1">{LINKS.map(([t, h]) => <li key={h}><a href={h} className="inline-flex min-h-10 items-center text-lg underline-offset-4 hover:underline">{t}</a></li>)}</ul></nav>
         <div className="space-y-3 leading-relaxed">
-          <p>Delivery is {money(DELIVERY_FEE)}, and free from {money(FREE_DELIVERY_FROM)}.</p>
+          <p>Delivery is {money(settings.delivery_fee)}, and free from {money(settings.free_delivery_from)}.</p>
           <p>Payments go through Paystack.</p>
-          {demo && <p className="inline-block rounded-2xl bg-white/60 px-4 py-2 text-sm">Demo store. Products and prices are samples, and no money is taken.</p>}
+          {demo && <p className="inline-block rounded-2xl bg-white/60 px-4 py-2 text-sm">Test mode. Orders are not real yet, and no money is taken.</p>}
         </div>
       </div>
       <motion.p aria-hidden style={{ y }} className="wordmark mt-16 -mb-[.16em] text-center">glowbydallah</motion.p>

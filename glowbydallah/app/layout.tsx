@@ -1,26 +1,28 @@
 import type { Metadata, Viewport } from "next";
 import { Instrument_Sans, Unbounded } from "next/font/google";
 import { Bag } from "@/components/bag";
+import { Store } from "@/components/store";
 import { siteUrl } from "@/lib/checkout";
+import { loadShop } from "@/lib/db";
 import "./globals.css";
 
 const display = Unbounded({ subsets: ["latin"], variable: "--font-unbounded", weight: ["300", "400"] });
 const sans = Instrument_Sans({ subsets: ["latin"], variable: "--font-instrument" });
 
-export const metadata: Metadata = {
+export const generateMetadata = async (): Promise<Metadata> => ({
   metadataBase: new URL(siteUrl()),
   title: "GlowbyDallah | Soft, glowing skin",
-  description: "Five gentle skincare essentials. Shop on the site, or just ask ChatGPT or Claude.",
-  // Demo products and prices: keep out of Google until the real range is in lib/products.ts.
-  robots: { index: false },
-  openGraph: { title: "GlowbyDallah", description: "Five gentle essentials. One quiet glow.", images: ["/img/og.jpg"] },
-};
+  description: "Gentle skincare essentials. Shop on the site, or just ask ChatGPT or Claude.",
+  // Switched on from the admin page once the real products are in.
+  robots: { index: (await loadShop()).settings.listed },
+  openGraph: { title: "GlowbyDallah", description: "Gentle essentials. One quiet glow.", images: ["/img/og.jpg"] },
+});
 export const viewport: Viewport = { themeColor: "#ffd3e0" };
 
-export default function Layout({ children }: { children: React.ReactNode }) {
+export default async function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${display.variable} ${sans.variable}`}>
-      <body><Bag>{children}</Bag></body>
+      <body><Store shop={await loadShop()}><Bag>{children}</Bag></Store></body>
     </html>
   );
 }

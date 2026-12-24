@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { heroProducts, money, type Product } from "@/lib/products";
 import { useBag } from "./bag";
 import { silk, worldVars } from "./bits";
+import { useStore } from "./store";
 
 const DECOR = [
   ["petal1", "drops1", "petal3"], ["pearls", "petal2", "drops2"], ["petal3", "pearls", "petal1"],
@@ -13,7 +14,8 @@ const DECOR = [
 const SPOTS = ["left-[4%] top-[17%] w-[min(24vw,300px)]", "right-[5%] top-[13%] w-[min(26vw,330px)]", "right-[17%] bottom-[20%] w-[min(17vw,190px)] max-md:hidden"];
 
 export function Hero({ active, setActive, still }: { active: number; setActive: (n: number) => void; still: boolean }) {
-  const p = heroProducts[active];
+  const heroes = heroProducts(useStore());
+  const p = heroes[active];
   const { add } = useBag();
   const [paused, setPaused] = useState(false);
   const [prev, setPrev] = useState<Product>(p);
@@ -22,10 +24,10 @@ export function Hero({ active, setActive, still }: { active: number; setActive: 
 
   useEffect(() => { if (matchMedia("(prefers-reduced-motion: reduce)").matches) setPaused(true); }, []);
   useEffect(() => {
-    if (paused || still) return;
-    const t = setTimeout(() => setActive((active + 1) % heroProducts.length), 6500);
+    if (paused || still || heroes.length < 2) return;
+    const t = setTimeout(() => setActive((active + 1) % heroes.length), 6500);
     return () => clearTimeout(t);
-  }, [active, paused, still, setActive]);
+  }, [active, paused, still, setActive, heroes.length]);
   useEffect(() => { if (active) setFirst(false); }, [active]);
   // The old colour stays underneath until the new one has bloomed over it.
   useEffect(() => { const t = setTimeout(() => setPrev(p), 1200); return () => clearTimeout(t); }, [p]);
@@ -35,13 +37,13 @@ export function Hero({ active, setActive, still }: { active: number; setActive: 
 
   return (
     <section
-      aria-label="Our five essentials"
+      aria-label="Our essentials"
       className="relative h-svh min-h-[640px] overflow-hidden"
       onPointerMove={(e) => { if (e.pointerType === "mouse") { mx.set(e.clientX / innerWidth - 0.5); my.set(e.clientY / innerHeight - 0.5); } }}
       onTouchStart={(e) => { touch.current = e.touches[0].clientX; }}
       onTouchEnd={(e) => {
         const d = e.changedTouches[0].clientX - touch.current;
-        if (Math.abs(d) > 60) setActive((active + (d < 0 ? 1 : heroProducts.length - 1)) % heroProducts.length);
+        if (Math.abs(d) > 60) setActive((active + (d < 0 ? 1 : heroes.length - 1)) % heroes.length);
       }}
     >
       <div className="world" style={worldVars(prev)} />
@@ -62,7 +64,7 @@ export function Hero({ active, setActive, still }: { active: number; setActive: 
       {/* Petals, drops and pearls */}
       <AnimatePresence>
         <motion.div key={p.id} aria-hidden className="absolute inset-0" exit={{ opacity: 0, x: -90 }} transition={{ duration: 0.4 }}>
-          {DECOR[active].map((d, i) => <Decor key={d} name={d} spot={SPOTS[i]} i={i} mx={mx} my={my} still={still} />)}
+          {DECOR[active % DECOR.length].map((d, i) => <Decor key={d} name={d} spot={SPOTS[i]} i={i} mx={mx} my={my} still={still} />)}
         </motion.div>
       </AnimatePresence>
 
@@ -82,7 +84,7 @@ export function Hero({ active, setActive, still }: { active: number; setActive: 
           </div>
 
           <div className="glass flex items-center gap-1 justify-self-center rounded-full p-1.5 max-md:order-last" role="group" aria-label="Choose a product">
-            {heroProducts.map((x, i) => (
+            {heroes.map((x, i) => (
               <button key={x.id} aria-label={`Show ${x.name}`} aria-pressed={i === active} onClick={() => setActive(i)}
                 className={`relative grid size-12 place-items-center overflow-hidden rounded-full transition-all duration-700 ease-silk ${i === active ? "w-20 bg-white" : "hover:bg-white/60"}`}>
                 <Image src={x.image} alt="" width={40} height={40} unoptimized className="h-9 w-9 object-contain" />
@@ -96,7 +98,7 @@ export function Hero({ active, setActive, still }: { active: number; setActive: 
 
           <div className="flex items-center justify-end gap-5 max-md:justify-between">
             <p className="text-right leading-tight max-md:text-left"><b className="block text-lg">{p.name}</b><span>{money(p.price)}</span></p>
-            <button className="btn btn-ink" onClick={() => add([p.id])}>Add to bag</button>
+            <button className="btn btn-ink" disabled={!p.stock} onClick={() => add([p.id])}>{p.stock ? "Add to bag" : "Sold out"}</button>
           </div>
         </div>
       </div>
