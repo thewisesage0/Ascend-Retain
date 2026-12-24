@@ -24,7 +24,7 @@ export function Shop({ hidden }: { hidden: string | null }) {
             <button className="flex flex-1 flex-col text-left" onClick={() => show(p)} aria-label={`See ${p.name}, ${money(p.price)}`}>
               <span className="grid w-full flex-1 place-items-center px-4 pt-8 md:pt-12">
                 <span data-slot={p.id} className={`relative block ${p.id === "full-glow" ? "aspect-square w-[96%]" : "aspect-[5/7] w-[74%] md:w-[62%]"}`}>
-                  <Image src={p.image} alt="" fill sizes="(max-width: 768px) 45vw, 30vw" className={`shot object-contain ${hidden === p.id ? "invisible" : ""}`} />
+                  <Image src={p.image} alt="" fill unoptimized className={`shot object-contain ${hidden === p.id ? "invisible" : ""}`} />
                 </span>
               </span>
               <span className="block w-full p-4 pt-6 md:p-7 md:pt-8">
@@ -43,7 +43,7 @@ export function Shop({ hidden }: { hidden: string | null }) {
       <dialog ref={dlg} className="modal" aria-label={view.name} data-lenis-prevent onClick={(e) => e.target === dlg.current && dlg.current?.close()}>
         <div className="grid md:grid-cols-2">
           <div className="card !rounded-none grid grid-cols-1 grid-rows-1 h-[38svh] place-items-center p-8 md:h-full md:min-h-[560px]" style={worldVars(view)}>
-            <Image src={view.image} alt={`${view.name} by GlowbyDallah`} width={520} height={720} className="h-full max-h-[460px] w-full object-contain drop-shadow-[0_30px_26px_#a3164b45]" />
+            <Image src={view.image} alt={`${view.name} by GlowbyDallah`} width={520} height={720} unoptimized className="h-full max-h-[460px] w-full object-contain" />
           </div>
           <div className="flex flex-col p-6 md:p-10">
             <div className="flex items-start justify-between gap-4">

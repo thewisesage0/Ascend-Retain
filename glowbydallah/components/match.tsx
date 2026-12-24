@@ -56,7 +56,7 @@ export function Match() {
           <Rise lines={["Tell us how", "your skin feels."]} className="text-[clamp(1.9rem,3.9vw,3.9rem)]" />
           <div className="min-h-[430px]" aria-live="polite">
             <AnimatePresence mode="wait">
-              <motion.div key={step} initial={{ opacity: 0, x: 50, filter: "blur(10px)" }} animate={{ opacity: 1, x: 0, filter: "blur(0px)" }} exit={{ opacity: 0, x: -50, filter: "blur(10px)" }} transition={{ duration: 0.5, ease: silk }}>
+              <motion.div key={step} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -40, transition: { duration: 0.18 } }} transition={{ duration: 0.45, ease: silk }}>
                 {step < 2 ? (
                   <>
                     <p className="mb-5 text-lg">{step === 0 ? "On a normal day, it is…" : "And you would love…"}</p>
@@ -77,7 +77,7 @@ export function Match() {
                     <ol className="space-y-2.5">
                       {picks.map(({ product: p, why }, i) => (
                         <motion.li key={p.id} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.15 + i * 0.1, duration: 0.7, ease: silk }} className="glass flex items-center gap-4 rounded-3xl p-2.5 pr-5">
-                          <span className="card !rounded-2xl grid grid-cols-1 grid-rows-1 h-20 w-16 shrink-0 place-items-center p-1.5" style={worldVars(p)}><Image src={p.image} alt="" width={60} height={80} className="h-full w-full object-contain" /></span>
+                          <span className="card !rounded-2xl grid grid-cols-1 grid-rows-1 h-20 w-16 shrink-0 place-items-center p-1.5" style={worldVars(p)}><Image src={p.image} alt="" width={60} height={80} unoptimized className="h-full w-full object-contain" /></span>
                           <span className="flex-1"><b className="block">{p.name}</b><span className="text-sm text-soft">{why}</span></span>
                           <span className="tabular-nums max-sm:hidden">{money(p.price)}</span>
                         </motion.li>

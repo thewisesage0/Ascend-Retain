@@ -70,7 +70,7 @@ export function Chat() {
                   <Bubble key="b">
                     Try Dew Drop. It is a light serum with hyaluronic acid.
                     <span className="mt-3 flex items-center gap-3 rounded-2xl bg-blush p-2 pr-4">
-                      <span className="card !rounded-xl grid grid-cols-1 grid-rows-1 h-20 w-16 place-items-center p-1.5" style={worldVars(serum)}><Image src={serum.image} alt="" width={60} height={80} className="h-full w-full object-contain" /></span>
+                      <span className="card !rounded-xl grid grid-cols-1 grid-rows-1 h-20 w-16 place-items-center p-1.5" style={worldVars(serum)}><Image src={serum.image} alt="" width={60} height={80} unoptimized className="h-full w-full object-contain" /></span>
                       <span><b className="block">{serum.name}</b><span className="text-sm">{money(serum.price)}</span></span>
                     </span>
                   </Bubble>

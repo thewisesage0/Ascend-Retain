@@ -17,7 +17,8 @@ export function Hero({ active, setActive, still }: { active: number; setActive: 
   const { add } = useBag();
   const [paused, setPaused] = useState(false);
   const [prev, setPrev] = useState<Product>(p);
-  const wheel = useRef(0);
+  const touch = useRef(0);
+  const [first, setFirst] = useState(true);
 
   useEffect(() => { if (matchMedia("(prefers-reduced-motion: reduce)").matches) setPaused(true); }, []);
   useEffect(() => {
@@ -25,8 +26,9 @@ export function Hero({ active, setActive, still }: { active: number; setActive: 
     const t = setTimeout(() => setActive((active + 1) % heroProducts.length), 6500);
     return () => clearTimeout(t);
   }, [active, paused, still, setActive]);
+  useEffect(() => { if (active) setFirst(false); }, [active]);
   // The old colour stays underneath until the new one has bloomed over it.
-  useEffect(() => { const t = setTimeout(() => setPrev(p), 1550); return () => clearTimeout(t); }, [p]);
+  useEffect(() => { const t = setTimeout(() => setPrev(p), 1200); return () => clearTimeout(t); }, [p]);
 
   const mx = useSpring(useMotionValue(0), { stiffness: 50, damping: 18 });
   const my = useSpring(useMotionValue(0), { stiffness: 50, damping: 18 });
@@ -36,21 +38,22 @@ export function Hero({ active, setActive, still }: { active: number; setActive: 
       aria-label="Our five essentials"
       className="relative h-svh min-h-[640px] overflow-hidden"
       onPointerMove={(e) => { if (e.pointerType === "mouse") { mx.set(e.clientX / innerWidth - 0.5); my.set(e.clientY / innerHeight - 0.5); } }}
-      onTouchStart={(e) => { wheel.current = e.touches[0].clientX; }}
+      onTouchStart={(e) => { touch.current = e.touches[0].clientX; }}
       onTouchEnd={(e) => {
-        const d = e.changedTouches[0].clientX - wheel.current;
+        const d = e.changedTouches[0].clientX - touch.current;
         if (Math.abs(d) > 60) setActive((active + (d < 0 ? 1 : heroProducts.length - 1)) % heroProducts.length);
       }}
     >
       <div className="world" style={worldVars(prev)} />
-      <div key={p.id} className="world world-in" style={worldVars(p)} />
+      {prev !== p && <div key={`bloom-${p.id}`} aria-hidden className="bloom" style={worldVars(p)} />}
+      {!first && <div key={p.id} className="world world-in" style={worldVars(p)} />}
 
       {/* Ghost word */}
       <div aria-hidden className="absolute inset-x-0 top-[43%] flex -translate-y-1/2 justify-center max-md:top-[25%]">
         <AnimatePresence mode="popLayout">
-          <motion.span key={p.id} className="flex whitespace-nowrap" exit={{ opacity: 0, filter: "blur(24px)", scale: 1.08 }} transition={{ duration: 0.6 }}>
+          <motion.span key={p.id} className="flex whitespace-nowrap" exit={{ opacity: 0, scale: 1.05 }} transition={{ duration: 0.35 }}>
             {[...p.word].map((c, i) => (
-              <motion.span key={i} className="ghost -mx-[.06em]" initial={{ y: "42%", opacity: 0, filter: "blur(22px)" }} animate={{ y: 0, opacity: 1, filter: "blur(0px)" }} transition={{ duration: 1.3, ease: silk, delay: 0.3 + i * 0.06 }}>{c}</motion.span>
+              <motion.span key={i} className="ghost -mx-[.06em]" style={{ willChange: "transform, opacity" }} initial={{ y: "42%", opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 1.3, ease: silk, delay: 0.3 + i * 0.06 }}>{c}</motion.span>
             ))}
           </motion.span>
         </AnimatePresence>
@@ -58,8 +61,8 @@ export function Hero({ active, setActive, still }: { active: number; setActive: 
 
       {/* Petals, drops and pearls */}
       <AnimatePresence>
-        <motion.div key={p.id} aria-hidden className="absolute inset-0" exit={{ opacity: 0, x: -90, filter: "blur(14px)" }} transition={{ duration: 0.6 }}>
-          {DECOR[active].map((d, i) => <Decor key={d} name={d} spot={SPOTS[i]} i={i} mx={mx} my={my} />)}
+        <motion.div key={p.id} aria-hidden className="absolute inset-0" exit={{ opacity: 0, x: -90 }} transition={{ duration: 0.4 }}>
+          {DECOR[active].map((d, i) => <Decor key={d} name={d} spot={SPOTS[i]} i={i} mx={mx} my={my} still={still} />)}
         </motion.div>
       </AnimatePresence>
 
@@ -82,7 +85,7 @@ export function Hero({ active, setActive, still }: { active: number; setActive: 
             {heroProducts.map((x, i) => (
               <button key={x.id} aria-label={`Show ${x.name}`} aria-pressed={i === active} onClick={() => setActive(i)}
                 className={`relative grid size-12 place-items-center overflow-hidden rounded-full transition-all duration-700 ease-silk ${i === active ? "w-20 bg-white" : "hover:bg-white/60"}`}>
-                <Image src={x.image} alt="" width={40} height={40} className="h-9 w-9 object-contain" />
+                <Image src={x.image} alt="" width={40} height={40} unoptimized className="h-9 w-9 object-contain" />
                 {i === active && !paused && !still && <i key={active} className="dock-bar absolute inset-x-0 bottom-0 h-[3px] bg-hot" />}
               </button>
             ))}
@@ -102,14 +105,14 @@ export function Hero({ active, setActive, still }: { active: number; setActive: 
 }
 
 type MV = ReturnType<typeof useSpring>;
-function Decor({ name, spot, i, mx, my }: { name: string; spot: string; i: number; mx: MV; my: MV }) {
+function Decor({ name, spot, i, mx, my, still }: { name: string; spot: string; i: number; mx: MV; my: MV; still: boolean }) {
   const depth = [70, -50, 130][i];
   const x = useTransform(mx, (v: number) => v * depth);
   const y = useTransform(my, (v: number) => v * depth);
   return (
     <motion.div className={`absolute ${spot}`} style={{ x, y, scale: name.startsWith("petal") ? 0.62 : 0.9 }}>
-      <motion.div initial={{ opacity: 0, scale: 0.4, y: 160, rotate: 50, filter: "blur(16px)" }} animate={{ opacity: 1, scale: 1, y: 0, rotate: 0, filter: `blur(${i === 2 ? 3 : 0}px)` }} transition={{ duration: 1.7, ease: silk, delay: 0.35 + i * 0.12 }}>
-        <Image src={`/img/${name}.webp`} alt="" width={500} height={500} className="float h-auto w-full" style={{ animationDelay: `${-i * 3}s` }} />
+      <motion.div initial={{ opacity: 0, scale: 0.4, y: 160, rotate: 50 }} animate={{ opacity: 1, scale: 1, y: 0, rotate: 0 }} transition={{ duration: 1.7, ease: silk, delay: 0.35 + i * 0.12 }}>
+        <Image src={`/img/${name}.webp`} alt="" width={500} height={500} unoptimized loading="eager" className="float h-auto w-full" style={{ animationDelay: `${-i * 3}s`, animationPlayState: still ? "paused" : "running" }} />
       </motion.div>
     </motion.div>
   );

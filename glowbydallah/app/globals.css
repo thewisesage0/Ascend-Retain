@@ -12,8 +12,6 @@
   --ease-silk: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@property --bloom { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
-
 html { background: #fff; color: var(--color-ink); -webkit-font-smoothing: antialiased; scroll-padding-top: 90px; }
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-stopped { overflow: hidden; }
@@ -24,7 +22,9 @@ h1, h2, h3, .display { font-family: var(--font-display); font-weight: 300; lette
 button { cursor: pointer; }
 
 /* Glass surfaces */
-.glass { background: linear-gradient(140deg, #ffffffb8, #ffffff6b); backdrop-filter: blur(22px) saturate(1.6); box-shadow: inset 0 0 0 1px #ffffffa8, inset 0 1px 0 #fff, 0 12px 40px -16px #b0204f40; }
+/* Performance rule for this file: only animate transform and opacity. No live blur, mask or
+   filter on anything that moves or sits over moving content. */
+.glass { background: linear-gradient(140deg, #fffffff0, #ffffffc4); box-shadow: inset 0 0 0 1px #ffffffa8, inset 0 1px 0 #fff, 0 12px 40px -16px #b0204f40; }
 
 /* Buttons */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 48px; padding: 0 1.5rem; border-radius: 99px; font-weight: 600; white-space: nowrap; transition: transform .5s var(--ease-silk), background-position .7s var(--ease-silk), box-shadow .5s; }
@@ -37,10 +37,14 @@ button { cursor: pointer; }
 
 /* Hero: the next colour blooms from the floor with a soft edge */
 .world { position: absolute; inset: 0; background: radial-gradient(60% 65% at 50% 46%, var(--w1) 0, transparent 100%), linear-gradient(165deg, var(--w2), var(--w3) 85%); }
-.world-in { animation: bloom 1.5s cubic-bezier(.5, 0, .15, 1) forwards; -webkit-mask-image: radial-gradient(circle at 50% 108%, #000 calc(var(--bloom) - 14%), transparent var(--bloom)); mask-image: radial-gradient(circle at 50% 108%, #000 calc(var(--bloom) - 14%), transparent var(--bloom)); }
-@keyframes bloom { from { --bloom: 0%; } to { --bloom: 130%; } }
+.world-in { animation: settle .55s .5s linear both; will-change: opacity; }
+@keyframes settle { from { opacity: 0; } }
+/* A small soft disc, scaled up by the GPU, carries the bloom. */
+.bloom { position: absolute; left: 50%; top: 104%; width: 400px; height: 400px; margin: -200px; border-radius: 50%; background: radial-gradient(circle, var(--w2) 0 30%, var(--w3) 56%, transparent 70%); will-change: transform; animation: bloom 1.15s cubic-bezier(.4, 0, .2, 1) both; }
+@keyframes bloom { from { transform: scale(0); } to { transform: scale(var(--grow, 9)); } }
 .ghost { font-family: var(--font-display); font-weight: 400; letter-spacing: -.085em; line-height: 1; font-size: min(25vw, 60svh); background: linear-gradient(180deg, #fff 20%, #ffffff38 92%); -webkit-background-clip: text; background-clip: text; color: transparent; padding: 0 .1em .16em; }
-.float { animation: float 9s ease-in-out infinite alternate; }
+.floor-shadow { position: absolute; left: 8%; right: 8%; bottom: -7%; height: 20%; background: radial-gradient(50% 50%, #a3164b59, #a3164b1f 55%, transparent); }
+.float { will-change: transform; animation: float 9s ease-in-out infinite alternate; }
 @keyframes float { from { transform: translateY(-14px) rotate(-5deg); } to { transform: translateY(16px) rotate(7deg); } }
 .dock-bar { transform-origin: left; animation: fill 6.5s linear forwards; }
 @keyframes fill { from { transform: scaleX(0); } }
@@ -54,7 +58,7 @@ button { cursor: pointer; }
 
 /* Dialogs */
 dialog { margin: 0; padding: 0; border: 0; background: transparent; color: inherit; max-width: none; max-height: none; }
-dialog::backdrop { background: #ff9dbc40; backdrop-filter: blur(18px); opacity: 0; transition: opacity .45s, display .45s allow-discrete, overlay .45s allow-discrete; }
+dialog::backdrop { background: #ffc4d6d9; opacity: 0; transition: opacity .45s, display .45s allow-discrete, overlay .45s allow-discrete; }
 dialog[open]::backdrop { opacity: 1; }
 @starting-style { dialog[open]::backdrop { opacity: 0; } }
 .modal { inset: 0; margin: auto; width: min(920px, calc(100vw - 32px)); height: fit-content; max-height: calc(100dvh - 32px); border-radius: 36px; overflow: auto; background: #fff; opacity: 0; transform: translateY(40px) scale(.94); transition: opacity .4s, transform .6s var(--ease-silk), display .45s allow-discrete, overlay .45s allow-discrete; box-shadow: 0 60px 120px -40px #8a103d80; }
@@ -69,8 +73,15 @@ dialog[open]::backdrop { opacity: 1; }
 .field::placeholder { color: #9a6679; }
 
 /* Skin quiz photo */
-.scanline { animation: scan 4.5s ease-in-out infinite alternate; }
-@keyframes scan { from { top: 18%; } to { top: 76%; } }
+.scanline { top: 18%; will-change: transform; animation: scan 4.5s ease-in-out infinite alternate; }
+@keyframes scan { to { transform: translateY(min(58svh, 460px)); } }
+
+.ritual-panel { background: linear-gradient(180deg, var(--w2) 60%, var(--w3)); }
+.ritual-photo::after { content: ""; position: absolute; inset: 0 0 -1px; background: linear-gradient(180deg, transparent 62%, var(--w2) 99%); }
+@media (min-width: 48rem) {
+  .ritual-panel { background: linear-gradient(110deg, var(--w1), var(--w2) 44%); }
+  .ritual-photo::after { inset: 0 0 0 -1px; background: linear-gradient(90deg, var(--w2) 1%, transparent 40%); }
+}
 
 .wordmark { font-family: var(--font-display); font-weight: 400; letter-spacing: -.085em; line-height: 1; font-size: 12.3vw; background: linear-gradient(180deg, #fff, #ffffff2e); -webkit-background-clip: text; background-clip: text; color: transparent; padding: 0 .06em .24em 0; }
 

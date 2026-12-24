@@ -41,14 +41,14 @@ export function Ritual() {
             {STEPS.map((s, n) => {
               const p = getProduct(s.id)!;
               return (
-                <motion.div key={s.id} aria-hidden={n !== i} className="absolute inset-0" style={worldVars(p)} initial={false}
-                  animate={{ clipPath: n <= i ? "circle(150% at 50% 100%)" : "circle(0% at 50% 100%)" }} transition={{ duration: 1.3, ease: [0.6, 0, 0.15, 1] }}>
-                  <div className="world" />
-                  <motion.div className="absolute inset-x-0 top-0 h-[62%] overflow-hidden md:inset-y-0 md:left-auto md:h-full md:w-[56%]" animate={{ scale: n === i ? 1 : 1.18 }} transition={{ duration: 1.8, ease: silk }}>
-                    <Image src={s.photo} alt={s.alt} fill sizes="(max-width: 768px) 100vw, 56vw" className={`object-cover ${s.pos} [mask-image:linear-gradient(#000_65%,transparent)] md:[mask-image:linear-gradient(90deg,transparent,#000_38%)]`} />
-                  </motion.div>
+                <motion.div key={s.id} aria-hidden={n !== i} className="ritual-panel absolute inset-0 overflow-hidden rounded-[40px] md:rounded-[56px]" style={{ ...worldVars(p), willChange: "transform", visibility: Math.abs(n - i) < 2 ? "visible" : "hidden" }} initial={false}
+                  animate={{ y: n <= i ? "0%" : "102%" }} transition={{ duration: 1, ease: silk }}>
+                  <div className="ritual-photo absolute inset-x-0 top-0 h-[62%] md:inset-y-0 md:left-auto md:h-full md:w-[56%]">
+                    <Image src={s.photo} alt={s.alt} fill sizes="(max-width: 768px) 100vw, 56vw" className={`object-cover ${s.pos}`} />
+                  </div>
                   <motion.div className="absolute bottom-[4%] right-[3%] h-[34%] w-[34%] md:bottom-[6%] md:left-[38%] md:right-auto md:h-[52%] md:w-[24%]" animate={n === i ? { y: 0, rotate: 0, opacity: 1 } : { y: 180, rotate: 16, opacity: 0 }} transition={{ duration: 1.4, ease: silk, delay: n === i ? 0.35 : 0 }}>
-                    <Image src={p.image} alt="" fill sizes="30vw" className="object-contain drop-shadow-[0_34px_30px_#8a103d66]" />
+                    <i aria-hidden className="floor-shadow" />
+                    <Image src={p.image} alt="" fill unoptimized className="object-contain object-bottom" />
                   </motion.div>
                   <div className="absolute bottom-[14%] left-6 max-w-[56%] md:bottom-auto md:left-[6%] md:top-[30%] md:max-w-[34%]">
                     <div className="overflow-hidden pb-[.16em]"><motion.h2 className="text-[clamp(2.3rem,6.4vw,6.4rem)]" animate={{ y: n === i ? 0 : "115%" }} transition={{ duration: 1.1, ease: silk, delay: 0.25 }}>{s.title}</motion.h2></div>

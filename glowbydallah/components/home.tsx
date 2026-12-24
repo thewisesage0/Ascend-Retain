@@ -23,7 +23,7 @@ export function Home({ demo }: { demo: boolean }) {
 
   useEffect(() => {
     if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const lenis = new Lenis({ autoRaf: true, lerp: 0.09, anchors: { offset: -70 } });
+    const lenis = new Lenis({ autoRaf: true, lerp: 0.16, anchors: { offset: -70 } });
     // Hold the page still while a dialog is open.
     const mo = new MutationObserver(() => (document.querySelector("dialog[open]") ? lenis.stop() : lenis.start()));
     document.querySelectorAll("dialog").forEach((d) => mo.observe(d, { attributes: true, attributeFilter: ["open"] }));
@@ -45,7 +45,7 @@ export function Home({ demo }: { demo: boolean }) {
       </header>
       <main id="top" className="relative">
         <Hero active={active} setActive={setActive} still={away} />
-        <Traveller product={heroProducts[active]} onLanded={setLanded} onLeave={setAway} />
+        <Traveller active={active} onLanded={setLanded} onLeave={setAway} />
         <Shop hidden={landed ? null : heroProducts[active].id} />
         <Match />
         <Ritual />

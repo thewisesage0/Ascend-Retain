@@ -100,7 +100,7 @@ export function Bag({ children }: { children: ReactNode }) {
                       return (
                         <motion.li key={l.id} layout exit={{ opacity: 0, x: 80 }} transition={{ duration: 0.5, ease: silk }} className="flex items-center gap-4">
                           <div className="card !rounded-2xl grid grid-cols-1 grid-rows-1 size-24 shrink-0 place-items-center p-2" style={worldVars(p)}>
-                            <Image src={p.image} alt="" width={80} height={80} className="h-full w-full object-contain" />
+                            <Image src={p.image} alt="" width={80} height={80} unoptimized className="h-full w-full object-contain" />
                           </div>
                           <div className="min-w-0 flex-1">
                             <p className="font-semibold">{p.name}</p>
