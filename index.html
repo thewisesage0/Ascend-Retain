@@ -417,7 +417,7 @@
           <a href="#how">How it works</a>
           <a href="#results">Results</a>
         </div>
-        <a class="button button-primary" href="#contact">Book a call <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="button button-primary" id="navBook" href="#contact">Book a call <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
       </nav>
     </div>
 
@@ -614,6 +614,7 @@
           <div>
             <form class="email-form" id="contactForm">
               <label class="sr-only" for="contactEmail" style="position:absolute;clip:rect(0,0,0,0)">Your work email</label>
+              <input name="website" id="contactWebsite" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px">
               <input id="contactEmail" type="email" placeholder="Your work email" required autocomplete="email">
               <button class="button button-primary" type="submit">Book a call <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
             </form>
@@ -890,12 +891,31 @@
           else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
         }
       });
+      document.getElementById("navBook").addEventListener("click", function (event) {
+        event.preventDefault();
+        document.getElementById("contact").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth" });
+        document.getElementById("contactEmail").focus({ preventScroll: true });
+      });
       document.getElementById("contactForm").addEventListener("submit", function (event) {
         event.preventDefault();
         const email = document.getElementById("contactEmail");
+        const submit = event.target.querySelector('button[type="submit"]');
         if (!email.checkValidity()) { email.reportValidity(); return; }
-        showToast("Thanks — demo form only. No email was sent.");
-        email.value = "";
+        submit.disabled = true;
+        showToast("Sending your request…");
+        fetch("/api/book", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email: email.value, website: document.getElementById("contactWebsite").value })
+        }).then(function (response) {
+          if (!response.ok) throw new Error("Request failed");
+          showToast("Thanks! We'll email you to set up a time.");
+          email.value = "";
+        }).catch(function () {
+          showToast("That didn't go through. Please try again.");
+        }).finally(function () {
+          submit.disabled = false;
+        });
       });
 
       function animateCounters() {
