@@ -1,9 +1,9 @@
 "use client";
 import Image from "next/image";
-import { motion, useMotionValueEvent, useScroll, useTransform, type MotionValue } from "motion/react";
+import { AnimatePresence, motion, useMotionValueEvent, useScroll, useTransform, type MotionValue } from "motion/react";
 import { useRef, useState } from "react";
 import { getProduct } from "@/lib/products";
-import { silk, worldVars } from "./bits";
+import { Drop, silk, worldVars } from "./bits";
 
 const WORDS = "Soft skin is not a finish line. It is four slow minutes that belong to you, before the day asks for anything.".split(" ");
 
@@ -26,6 +26,14 @@ export function Ritual() {
   const a = useScroll({ target: quote, offset: ["start 0.85", "end 0.5"] }).scrollYProgress;
   const b = useScroll({ target: track, offset: ["start start", "end end"] }).scrollYProgress;
   useMotionValueEvent(b, "change", (v) => setI(Math.min(STEPS.length - 1, Math.max(0, Math.floor(v * STEPS.length)))));
+
+  // Tapping the cue goes to the middle of the next step, or on to the next section after the last one.
+  const next = () => {
+    const el = track.current!;
+    const top = el.getBoundingClientRect().top + scrollY;
+    const to = i < STEPS.length - 1 ? ((i + 1.5) / STEPS.length) * (el.offsetHeight - innerHeight) : el.offsetHeight;
+    scrollTo({ top: top + to, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+  };
 
   return (
     <section id="ritual">
@@ -50,15 +58,27 @@ export function Ritual() {
                     <i aria-hidden className="floor-shadow" />
                     <Image src={p.image} alt="" fill unoptimized className="object-contain object-bottom" />
                   </motion.div>
-                  <div className="absolute bottom-[14%] left-6 max-w-[56%] md:bottom-auto md:left-[6%] md:top-[30%] md:max-w-[34%]">
+                  <div className="absolute bottom-[19%] left-6 max-w-[56%] md:bottom-auto md:left-[6%] md:top-[30%] md:max-w-[34%]">
                     <div className="overflow-hidden pb-[.16em]"><motion.h2 className="text-[clamp(2.3rem,6.4vw,6.4rem)]" animate={{ y: n === i ? 0 : "115%" }} transition={{ duration: 1.1, ease: silk, delay: 0.25 }}>{s.title}</motion.h2></div>
                     <motion.p className="mt-3 max-w-[30ch] text-lg leading-snug md:text-xl" animate={{ opacity: n === i ? 1 : 0, y: n === i ? 0 : 24 }} transition={{ duration: 0.9, delay: 0.4 }}>{s.text}</motion.p>
                   </div>
                 </motion.div>
               );
             })}
-            <div aria-hidden className="absolute bottom-7 left-6 flex gap-2 md:left-[6%]">
-              {STEPS.map((s, n) => <i key={s.id} className={`h-1.5 rounded-full transition-all duration-700 ease-silk ${n === i ? "w-12 bg-ink" : "w-4 bg-ink/25"}`} />)}
+            <div className="absolute bottom-5 left-5 flex flex-col items-start gap-3.5 md:bottom-9 md:left-[6%]">
+              <div aria-hidden className="flex gap-2 pl-1">
+                {STEPS.map((s, n) => <i key={s.id} className={`h-1.5 rounded-full transition-all duration-700 ease-silk ${n === i ? "w-12 bg-ink" : "w-4 bg-ink/25"}`} />)}
+              </div>
+              <button onClick={next} className="glass flex min-h-12 items-center gap-2.5 rounded-full py-1.5 pl-2 pr-5 text-left font-semibold transition-transform duration-500 ease-silk active:scale-95">
+                <span aria-hidden className="drip relative block h-9 w-6 overflow-hidden rounded-full bg-petal"><Drop className="absolute left-1/2 top-0 -ml-[7px] size-3.5 text-hot" /></span>
+                <span className="grid overflow-hidden">
+                  <AnimatePresence initial={false}>
+                    <motion.span key={i} className="whitespace-nowrap [grid-area:1/1]" initial={{ y: "110%" }} animate={{ y: 0 }} exit={{ y: "-110%" }} transition={{ duration: 0.6, ease: silk }}>
+                      {STEPS[i + 1] ? `Scroll to ${STEPS[i + 1].title.toLowerCase()}` : "Keep scrolling"}
+                    </motion.span>
+                  </AnimatePresence>
+                </span>
+              </button>
             </div>
           </div>
         </div>

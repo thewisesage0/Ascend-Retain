@@ -76,6 +76,9 @@ dialog[open]::backdrop { opacity: 1; }
 .scanline { top: 18%; will-change: transform; animation: scan 4.5s ease-in-out infinite alternate; }
 @keyframes scan { to { transform: translateY(min(58svh, 460px)); } }
 
+/* Scroll cue: a drop that forms, falls and starts again */
+.drip svg { will-change: transform; animation: drip 1.9s cubic-bezier(.6, 0, .4, 1) infinite; }
+@keyframes drip { 0% { transform: translateY(-4px) scale(.2); opacity: 0; } 28%, 42% { transform: translateY(3px) scale(1); opacity: 1; } 85%, 100% { transform: translateY(38px) scale(.9); opacity: 1; } }
 .ritual-panel { background: linear-gradient(180deg, var(--w2) 60%, var(--w3)); }
 .ritual-photo::after { content: ""; position: absolute; inset: 0 0 -1px; background: linear-gradient(180deg, transparent 62%, var(--w2) 99%); }
 @media (min-width: 48rem) {
