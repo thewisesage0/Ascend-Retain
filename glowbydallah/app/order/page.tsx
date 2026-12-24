@@ -1,5 +1,7 @@
+import { after } from "next/server";
 import { ClearBag } from "@/components/clear-bag";
 import { Sheet } from "@/components/sheet";
+import { alertPaid } from "@/lib/alert";
 import { orderStatus } from "@/lib/checkout";
 import { money } from "@/lib/products";
 
@@ -14,6 +16,8 @@ const COPY = {
 export default async function OrderPage({ searchParams }: { searchParams: Promise<{ reference?: string }> }) {
   const reference = String((await searchParams).reference ?? "");
   const { state, total } = await orderStatus(reference);
+  // Backup for the webhook. Runs after the page is sent, so the shopper never waits for it.
+  if (state === "paid") after(() => alertPaid(reference).catch((e) => console.error("order alert failed", e)));
   const [title, text] = COPY[state];
   return (
     <Sheet>

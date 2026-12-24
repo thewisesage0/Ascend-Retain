@@ -10,7 +10,8 @@
                                                              │
           /order page and /api/paystack/webhook <────────────┘
                      │ ask Paystack "was this paid?"
-                     └──> Supabase confirm_order (marks paid, lowers stock once)
+                     ├──> Supabase confirm_order (marks paid, lowers stock once)
+                     └──> Resend emails the admins, once per order
 
  Owner ──> /admin ──> Supabase, limited by row level security
 ```
@@ -61,7 +62,7 @@ Built with Next.js, Tailwind CSS, Motion (animation), Lenis (smooth scroll) and 
 
 | When this happens | Add this |
 | --- | --- |
-| Orders are missed | An email or WhatsApp alert, sent when an order is marked paid |
+| Email alerts are missed | A WhatsApp alert, sent from the same place (`lib/alert.ts`) |
 | Fake unpaid orders pile up | Limits by visitor address, and a job that clears old unpaid orders |
 | Steady sales | A paid Supabase plan, for backups and no pausing |
 | Shoppers want order history in chat | Sign-in for the AI connection |

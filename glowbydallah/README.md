@@ -39,6 +39,14 @@ To remove someone, delete their row from `private.admins`.
 
 Never put these two keys in the code or in a chat.
 
+## Get an email for each paid order
+
+1. In Resend, create an API key with **Sending access** only.
+2. In Vercel, add it as `RESEND_API_KEY`. Also set `ALERT_FROM`, for example `GlowbyDallah <orders@your-domain.com>`. The domain must be verified in Resend. Then redeploy.
+3. Open `/admin`, Settings, and press **Send me a test alert**.
+
+Everyone in `private.admins` gets the alerts. Test orders do not send one. If an email fails, Paystack calls the webhook again later and the alert is retried, so set up the webhook above.
+
 ## Run the shop
 
 | Job | Where |

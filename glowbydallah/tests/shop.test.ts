@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test, { beforeEach } from "node:test";
+import { alertEmail, alertPaid } from "../lib/alert.ts";
 import { createOrder, orderStatus } from "../lib/checkout.ts";
 import { byStep, FEELS, GOALS, heroProducts, type Product, type Shop } from "../lib/products.ts";
 import { quote, routine, searchProducts, tidy } from "../lib/shop.ts";
@@ -36,7 +37,8 @@ function fake(t: test.TestContext, answers: Record<string, unknown>) {
 }
 const live = () => { process.env.PAYSTACK_SECRET_KEY = "placeholder"; process.env.SUPABASE_SECRET_KEY = "placeholder"; };
 beforeEach(() => {
-  delete process.env.PAYSTACK_SECRET_KEY; delete process.env.SUPABASE_SECRET_KEY;
+  delete process.env.PAYSTACK_SECRET_KEY; delete process.env.SUPABASE_SECRET_KEY; delete process.env.RESEND_API_KEY;
+  process.env.ALERT_FROM = "Shop <orders@example.com>";
   process.env.NEXT_PUBLIC_SUPABASE_URL = "https://db.example.com"; process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY = "public";
 });
 
@@ -117,4 +119,29 @@ test("an order is paid only after Paystack says so and the database accepts the 
   assert.deepEqual(await state(verify({ currency: "USD" })), ["unknown", false]);
   assert.deepEqual(await state(verify({ amount: 100 }), "wrong-amount"), ["unknown", true]);
   assert.equal((await orderStatus("glow-not-real")).state, "unknown");
+});
+
+const paid = { reference: `glow-${hex}`, ...customer, note: "", channel: "website", items: placed.lines, delivery: 3500, total: 40500 };
+
+test("a paid order emails the admins once, then is marked as sent", async (t) => {
+  live(); process.env.RESEND_API_KEY = "placeholder";
+  const calls = fake(t, { "rpc/order_to_alert": { order: paid, to: ["owner@example.com"] }, "api.resend.com": { id: "1" }, "rest/v1/orders": [] });
+  await alertPaid(paid.reference);
+  assert.deepEqual(calls[1].body.to, ["owner@example.com"]);
+  assert.equal(calls[1].body.reply_to, customer.email);
+  assert.ok(calls[2].url.includes(paid.reference) && calls[2].body.alerted_at);
+});
+
+test("an alert already sent is not sent again, and a failed one is not marked as sent", async (t) => {
+  live(); process.env.RESEND_API_KEY = "placeholder";
+  assert.equal((fake(t, { "rpc/order_to_alert": Response.json(null) }), await alertPaid(paid.reference)), undefined);
+  (globalThis.fetch as any).mock.restore();
+  const calls = fake(t, { "rpc/order_to_alert": { order: paid, to: ["owner@example.com"] }, "api.resend.com": Response.json({}, { status: 500 }) });
+  await assert.rejects(alertPaid(paid.reference), /Resend answered 500/);
+  assert.equal(calls.length, 2);
+});
+
+test("customer text cannot add code to the alert or break its subject", () => {
+  const m = alertEmail({ ...paid, name: "Ada\n<b>x</b>", address: '<img src=x onerror="hi">' });
+  assert.ok(!m.html.includes("<img") && !m.html.includes("<b>x") && !m.subject.includes("\n"));
 });

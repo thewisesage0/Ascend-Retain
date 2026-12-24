@@ -2,7 +2,7 @@
 import { createClient, type Session } from "@supabase/supabase-js";
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
-import { refreshShop } from "@/app/admin/actions";
+import { refreshShop, testAlert } from "@/app/admin/actions";
 import { FEELS, GOALS, money, type Row, type Settings } from "@/lib/products";
 import { Drop, worldVars } from "./bits";
 
@@ -274,6 +274,7 @@ function ProductForm({ db, row, taken, done }: { db: Db; row: Row; taken: string
 function SettingsForm({ db, published }: Section) {
   const [s, setS] = useState<Settings | null>(null);
   const [note, setNote] = useState("");
+  const [mail, setMail] = useState("");
   useEffect(() => { db.from("settings").select("delivery_fee, free_delivery_from, listed").single().then(({ data }) => (data ? setS(data as Settings) : setNote("Settings did not load. Please refresh."))); }, [db]);
   async function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -284,9 +285,15 @@ function SettingsForm({ db, published }: Section) {
     await published();
     setNote("Saved. The shop is updated.");
   }
+  async function test() {
+    setMail("Sending…");
+    const token = (await db.auth.getSession()).data.session?.access_token;
+    setMail(await testAlert(token ?? "").catch(() => "That did not work. Check your connection and try again."));
+  }
   if (!s) return <p>{note || "Loading…"}</p>;
   return (
-    <form onSubmit={save} className={`${panel} max-w-[520px] space-y-5`}>
+    <div className="max-w-[520px] space-y-4">
+    <form onSubmit={save} className={`${panel} space-y-5`}>
       <h2 className="text-2xl">Delivery</h2>
       <label className="block text-sm font-medium">Delivery price in naira<input className="field mt-1.5" name="fee" type="number" min={0} step={1} required defaultValue={s.delivery_fee} /></label>
       <label className="block text-sm font-medium">Free delivery from<input className="field mt-1.5" name="free" type="number" min={0} step={1} required defaultValue={s.free_delivery_from} /></label>
@@ -294,5 +301,12 @@ function SettingsForm({ db, published }: Section) {
       <p role="status" className="min-h-6">{note}</p>
       <button className="btn btn-ink">Save</button>
     </form>
+    <section className={`${panel} space-y-4`}>
+      <h2 className="text-2xl">Order alerts</h2>
+      <p>Everyone on the admin list gets an email when an order is paid.</p>
+      <p role="status" className="min-h-6">{mail}</p>
+      <button className="btn bg-blush" disabled={mail === "Sending…"} onClick={test}>Send me a test alert</button>
+    </section>
+    </div>
   );
 }
