@@ -6,7 +6,7 @@ import { useBag } from "./bag";
 import { Drop } from "./bits";
 import { SignIn } from "./sign-in";
 
-type Order = { reference: string; created_at: string; status: string; demo: boolean; items: { id: string; name: string; quantity: number }[]; delivery: number; total: number; address: string };
+type Order = { reference: string; created_at: string; status: string; demo: boolean; channel: string; items: { id: string; name: string; quantity: number }[]; delivery: number; total: number; address: string | null };
 const STEPS = ["paid", "packed", "shipped", "delivered"];
 const LABEL: Record<string, string> = { paid: "Paid. We are getting it ready.", packed: "Packed, and waiting to go out.", shipped: "On its way to you.", delivered: "Delivered.", cancelled: "Cancelled." };
 const panel = "rounded-[32px] bg-white p-6 md:p-8 shadow-[0_12px_40px_-24px_#b0204f80]";
@@ -25,7 +25,7 @@ export function AccountPage() {
         {user === undefined ? <p className="py-24 text-center">Loading…</p> : !user ? (
           <div className={`${panel} mx-auto mt-10 max-w-[440px] md:mt-16`}>
             <h1 className="text-3xl">Come on in.</h1>
-            <p className="mt-3 mb-6 text-soft">Log in or join with your email. There is no password to remember.</p>
+            <p className="mt-3 mb-6 text-soft">Log in with your email to see your orders, including ones you made in ChatGPT or Claude. There is no password to remember.</p>
             <SignIn />
           </div>
         ) : (
@@ -52,7 +52,7 @@ function Orders() {
       <h2 className="text-2xl">Orders</h2>
       {failed ? <p role="alert" className="mt-4">Your orders did not load. Please refresh the page.</p>
         : !orders ? <p className="mt-4">Loading…</p>
-        : !orders.length ? <><p className="mt-4 text-soft">Orders you place while logged in will show here.</p><a href="/#shop" className="btn btn-ink mt-6">See the shop</a></>
+        : !orders.length ? <><p className="mt-4 text-soft">No orders yet. Any order made with this email will show here.</p><a href="/#shop" className="btn btn-ink mt-6">See the shop</a></>
         : (
           <ul className="mt-5 divide-y divide-petal">
             {orders.map((o) => {
@@ -61,9 +61,10 @@ function Orders() {
                 <li key={o.reference} className="py-5 first:pt-0 last:pb-0">
                   <div className="flex justify-between gap-4"><b>{new Date(o.created_at).toLocaleDateString("en-NG", { dateStyle: "long" })}</b><b className="tabular-nums">{money(o.total)}</b></div>
                   <p className="mt-1">{o.items.map((l) => `${l.quantity} × ${l.name}`).join(", ")}</p>
+                  {o.channel === "ai-chat" && <p className="mt-1 text-sm text-soft">Ordered in an AI chat</p>}
                   {!o.demo && at >= 0 && <div aria-hidden className="mt-4 flex gap-1.5">{STEPS.map((s, i) => <i key={s} className={`h-1.5 flex-1 rounded-full ${i <= at ? "bg-hot" : "bg-petal"}`} />)}</div>}
                   <p className="mt-2 text-sm font-medium">{o.demo ? "Test order. Nothing will be shipped." : LABEL[o.status]}</p>
-                  <p className="mt-1 text-sm text-soft">To {o.address}</p>
+                  {o.address && <p className="mt-1 text-sm text-soft">To {o.address}</p>}
                   <p className="mt-1 break-all text-xs text-soft">{o.reference}</p>
                 </li>
               );

@@ -5,6 +5,9 @@ import { connect } from "./db.ts";
 
 const RETRY = "The code did not send. Please try again in a minute.";
 
+/** Email login needs one key to make the code and one to send it. */
+export const canLogin = () => !!process.env.SUPABASE_SECRET_KEY && canEmail();
+
 export function codeEmail(code: string) {
   return {
     subject: `${code} is your GlowbyDallah code`,
@@ -24,9 +27,9 @@ export async function emailCode(input: string, visitor: string): Promise<string 
   const parsed = z.email().max(120).safeParse(String(input).trim().toLowerCase());
   if (!parsed.success) return "Please check that email address.";
   const email = parsed.data;
-  if (!process.env.SUPABASE_SECRET_KEY || !canEmail()) return "Email login is not switched on yet. You can still check out as a guest.";
+  if (!canLogin()) return "Email login is not switched on yet. You can still check out as a guest.";
   try {
-    const db = connect(process.env.SUPABASE_SECRET_KEY);
+    const db = connect(process.env.SUPABASE_SECRET_KEY!);
     const { data: allowed, error } = await db.rpc("may_send_code", { p_email: email, p_visitor: createHash("sha256").update(visitor).digest("hex") });
     if (error) throw error;
     if (allowed === "wait") return "We just sent you a code. Please wait a minute before asking for another.";

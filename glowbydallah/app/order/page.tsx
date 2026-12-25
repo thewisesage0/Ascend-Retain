@@ -1,8 +1,10 @@
 import { after } from "next/server";
 import { ClearBag } from "@/components/clear-bag";
 import { Sheet } from "@/components/sheet";
+import { TrackOrder } from "@/components/track-order";
 import { alertPaid } from "@/lib/alert";
 import { orderStatus } from "@/lib/checkout";
+import { canLogin } from "@/lib/login";
 import { money } from "@/lib/products";
 
 const COPY = {
@@ -26,7 +28,8 @@ export default async function OrderPage({ searchParams }: { searchParams: Promis
       <p className="mt-4 text-lg leading-relaxed">{text}</p>
       {total && <p className="mt-5 text-xl font-semibold">{money(total)}</p>}
       {state !== "unknown" && <p className="mt-5 text-sm text-soft">Order reference: <span className="select-all break-all">{reference}</span></p>}
-      <a className="btn btn-ink mt-8 w-full" href="/">Back to the shop</a>
+      {(state === "paid" || state === "demo") && <TrackOrder login={canLogin()} />}
+      <a className="btn mt-4 w-full bg-white" href="/">Back to the shop</a>
     </Sheet>
   );
 }

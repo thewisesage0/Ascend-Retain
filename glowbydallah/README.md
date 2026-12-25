@@ -28,7 +28,7 @@ insert into private.admins (email) values ('person@example.com');
 
 If email is ever down, an admin can use a password instead: in Supabase, open Authentication, then Users, and add a user with a password and **Auto confirm user** on.
 
-Customer accounts are optional. They save delivery details, keep the bag the same on every device, and show past orders. Orders placed as a guest or through an AI chat are not linked to an account.
+Customer accounts are optional. They save delivery details, keep the bag the same on every device, and show past orders. Guest and AI chat orders appear there too, once the shopper logs in with the email they used. The delivery address is hidden on those, in case the wrong email was typed.
 
 ## Take real payments
 

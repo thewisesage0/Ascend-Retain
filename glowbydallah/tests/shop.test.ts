@@ -178,3 +178,8 @@ test("an expired login still lets the order through as a guest", async (t) => {
   assert.equal(seen.length, 2);
   assert.notEqual(seen[1], "Bearer old");
 });
+
+test("a paid order also says how far along it is", async (t) => {
+  fake(t, { "rpc/order_summary": { ...placed, status: "shipped", demo: false } });
+  assert.deepEqual(await orderStatus(`glow-${hex}`), { state: "paid", total: 40500, progress: "shipped" });
+});

@@ -24,7 +24,7 @@ Built with Next.js, Tailwind CSS, Motion (animation), Lenis (smooth scroll) and 
 - **The database guards itself.** Shoppers can read products, place an order and see the status of an order whose reference they hold. Only admins can read customer details or edit products. Only the server can mark an order paid.
 - **The AI never handles cards.** It returns a link, and the shopper pays on Paystack.
 - **A payment counts only after Paystack confirms it.** The `/order` page asks Paystack and does not trust the web address.
-- **Customers see only their own things.** Profiles are limited by row level security. Past orders come from `my_orders`, which leaves out the shop's notes.
+- **Customers see only their own things.** Profiles are limited by row level security. Past orders come from `my_orders`, which leaves out the shop's notes. It includes guest and AI chat orders with the same confirmed email, without their address.
 - **Accounts never block a sale.** Guest checkout always works, and an expired login turns into a guest order.
 - **Login codes are limited** per email, per visitor and per day, in `may_send_code`.
 - **Both secret keys or no money.** Without them the shop stays in test mode and says so.

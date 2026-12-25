@@ -4,7 +4,7 @@ import { ShopError, type Line, type Quote } from "./shop.ts";
 
 export type Customer = { name: string; email: string; phone: string; address: string };
 export type Order = { reference: string; url: string; demo: boolean; quote: Quote };
-export type OrderStatus = { state: "paid" | "pending" | "failed" | "demo" | "unknown"; total?: number };
+export type OrderStatus = { state: "paid" | "pending" | "failed" | "demo" | "unknown"; total?: number; /** paid, packed, shipped, delivered or cancelled. */ progress?: string };
 type Summary = Quote & { status: string; demo: boolean };
 
 export function siteUrl() {
@@ -94,6 +94,6 @@ export async function orderStatus(reference: string): Promise<OrderStatus> {
   const o = await orderSummary(reference);
   if (!o) return { state: "unknown" };
   if (o.demo) return { state: "demo", total: o.total };
-  if (!["pending", "cancelled"].includes(o.status)) return { state: "paid", total: o.total };
+  if (!["pending", "cancelled"].includes(o.status)) return { state: "paid", total: o.total, progress: o.status };
   return { state: await settle(reference), total: o.total };
 }

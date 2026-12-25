@@ -3,6 +3,7 @@ import { z } from "zod";
 import { createOrder, isDemo, orderStatus, siteUrl } from "@/lib/checkout";
 import { loadShop } from "@/lib/db";
 import { FEELS, getProduct, GOALS, money, type Product } from "@/lib/products";
+import { canLogin } from "@/lib/login";
 import { customerSchema, itemsSchema } from "@/lib/schema";
 import { routine, searchProducts, ShopError } from "@/lib/shop";
 
@@ -64,6 +65,7 @@ const handler = createMcpHandler(
           delivery: o.quote.delivery ? money(o.quote.delivery) : "Free",
           total: money(o.quote.total),
           note: o.demo ? "TEST MODE: tell the shopper this is a test link, no money will be taken and nothing will be shipped." : "The order is placed once payment succeeds.",
+          ...(canLogin() ? { track_order: `After paying, the shopper can follow this order at ${siteUrl()}/account by logging in with ${customer.email}. Tell them this in one short sentence.` } : {}),
         });
       } catch (e) {
         if (e instanceof ShopError) return fail(e.message);
@@ -72,13 +74,13 @@ const handler = createMcpHandler(
     });
 
     server.registerTool("check_order", {
-      title: "Check a payment",
-      description: "Check if an order has been paid, using its order reference.",
+      title: "Check an order",
+      description: "Check if an order has been paid, packed, shipped or delivered, using its order reference.",
       inputSchema: z.object({ order_reference: z.string().max(60) }),
       annotations: { readOnlyHint: true, openWorldHint: true },
     }, async ({ order_reference }) => {
       const s = await orderStatus(order_reference);
-      return reply({ status: s.state, ...(s.total ? { total: money(s.total) } : {}) });
+      return reply({ status: s.state, ...(s.progress ? { progress: s.progress } : {}), ...(s.total ? { total: money(s.total) } : {}) });
     });
   },
   {
