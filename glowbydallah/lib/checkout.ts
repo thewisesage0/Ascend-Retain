@@ -30,9 +30,12 @@ async function paystack(path: string, init: RequestInit = {}) {
 }
 
 /** Saves the order, then opens a payment page for it. The database sets the prices and checks the stock. */
-export async function createOrder(items: Line[], customer: Customer, channel: "website" | "ai-chat"): Promise<Order> {
+export async function createOrder(items: Line[], customer: Customer, channel: "website" | "ai-chat", token?: string): Promise<Order> {
   const demo = isDemo();
-  const { data, error } = await connect(publicKey()).rpc("place_order", { p_items: items, p_customer: customer, p_channel: channel, p_demo: demo });
+  const place = (t?: string) => connect(publicKey(), undefined, t).rpc("place_order", { p_items: items, p_customer: customer, p_channel: channel, p_demo: demo });
+  let { data, error } = await place(token);
+  // An expired login must not stop a sale. The order goes through as a guest order.
+  if (token && error?.code?.startsWith("PGRST30")) ({ data, error } = await place());
   if (error) {
     if (error.code === "GB001") throw new ShopError(error.message);
     console.error("place_order failed", error.code, error.message);

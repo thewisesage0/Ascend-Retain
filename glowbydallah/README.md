@@ -16,17 +16,19 @@ pnpm typecheck
 
 A new database needs the files in `supabase/migrations`, run in order.
 
-## Set up the admin login
+## Log in
 
-1. In Supabase, open the project, then Authentication, then Users. Choose **Add user**, then **Create new user**.
-2. Enter the email and a strong password, and keep **Auto confirm user** on.
-3. Only emails on the admin list get in. To add someone, run this in the Supabase SQL editor, using lower case:
+Shoppers and admins log in at `/account` and `/admin` with a code sent to their email. It needs `SUPABASE_SECRET_KEY` and the Resend settings below. There is nothing to set up in Supabase.
+
+Only emails on the admin list can use `/admin`. To add someone, run this in the Supabase SQL editor, using lower case. To remove them, delete the row.
 
 ```sql
 insert into private.admins (email) values ('person@example.com');
 ```
 
-To remove someone, delete their row from `private.admins`.
+If email is ever down, an admin can use a password instead: in Supabase, open Authentication, then Users, and add a user with a password and **Auto confirm user** on.
+
+Customer accounts are optional. They save delivery details, keep the bag the same on every device, and show past orders. Orders placed as a guest or through an AI chat are not linked to an account.
 
 ## Take real payments
 
@@ -39,11 +41,13 @@ To remove someone, delete their row from `private.admins`.
 
 Never put these two keys in the code or in a chat.
 
-## Get an email for each paid order
+## Switch on email (login codes and order alerts)
 
 1. In Resend, create an API key with **Sending access** only.
 2. In Vercel, add it as `RESEND_API_KEY`. Also set `ALERT_FROM`, for example `GlowbyDallah <orders@your-domain.com>`. The domain must be verified in Resend. Then redeploy.
 3. Open `/admin`, Settings, and press **Send me a test alert**.
+
+Login codes are limited to 60 a day in total, so order alerts always have room in the free Resend plan. Raise the limit in `may_send_code` if you move to a paid plan.
 
 Everyone in `private.admins` gets the alerts. Test orders do not send one. If an email fails, Paystack calls the webhook again later and the alert is retried, so set up the webhook above.
 

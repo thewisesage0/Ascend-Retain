@@ -38,13 +38,18 @@ export function Home({ demo }: { demo: boolean }) {
     <>
       <header className="fixed inset-x-0 top-0 z-50 px-4 pt-4 md:px-8 md:pt-5">
         <div className="mx-auto flex max-w-[1500px] items-center justify-between">
-          <a href="#top" className="glass display flex min-h-12 items-center gap-2 rounded-full px-5 !font-normal"><Drop className="size-4 text-hot" />glowbydallah</a>
+          <a href="#top" className="glass display flex min-h-12 items-center gap-2 rounded-full px-4 !font-normal max-[359px]:px-3 max-[359px]:text-sm md:px-5"><Drop className="size-4 text-hot" />glowbydallah</a>
           <nav aria-label="Main" className="glass hidden rounded-full p-1 lg:flex">
             {LINKS.map(([t, h]) => <a key={h} href={h} className="flex min-h-10 items-center rounded-full px-5 font-medium transition duration-500 hover:bg-white">{t}</a>)}
           </nav>
-          <button onClick={open} className="glass flex min-h-12 items-center gap-2.5 rounded-full pl-5 pr-2 font-medium" aria-label={`Open bag, ${count} items`}>
-            Bag <motion.span key={count} initial={{ scale: 1.6 }} animate={{ scale: 1 }} className="grid h-8 min-w-8 place-items-center rounded-full bg-ink px-2 text-sm text-white tabular-nums">{count}</motion.span>
-          </button>
+          <div className="flex items-center gap-2">
+            <a href="/account" className="glass grid size-12 place-items-center rounded-full" aria-label="Your account">
+              <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden><circle cx="12" cy="8" r="4" /><path d="M4.5 20c.9-3.6 3.9-5.5 7.5-5.5s6.6 1.9 7.5 5.5" /></svg>
+            </a>
+            <button onClick={open} className="glass flex min-h-12 items-center gap-2.5 rounded-full pl-4 pr-2 md:pl-5 font-medium" aria-label={`Open bag, ${count} items`}>
+              <span className="max-[359px]:hidden">Bag</span> <motion.span key={count} initial={{ scale: 1.6 }} animate={{ scale: 1 }} className="grid h-8 min-w-8 place-items-center rounded-full bg-ink px-2 text-sm text-white tabular-nums">{count}</motion.span>
+            </button>
+          </div>
         </div>
       </header>
       <main id="top" className="relative">

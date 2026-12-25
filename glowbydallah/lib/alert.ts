@@ -36,12 +36,14 @@ ${o.note ? `<p style="margin:0 0 20px;padding:12px 16px;background:#ffd3e0;borde
 
 export const canEmail = () => !!process.env.RESEND_API_KEY && !!process.env.ALERT_FROM;
 
-/** The key stops Resend sending the same alert twice if two requests arrive together. */
-export async function sendEmail(to: string[], o: AlertOrder, key: string) {
+type Email = { to: string[]; subject: string; html: string; text: string; reply_to?: string };
+
+/** The key stops Resend sending the same email twice if two requests arrive together. */
+export async function sendEmail(email: Email, key: string) {
   const res = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json", "Idempotency-Key": key },
-    body: JSON.stringify({ from: process.env.ALERT_FROM, to, reply_to: o.email, ...alertEmail(o) }),
+    body: JSON.stringify({ from: process.env.ALERT_FROM, ...email }),
     cache: "no-store",
     signal: AbortSignal.timeout(10_000),
   });
@@ -55,7 +57,7 @@ export async function alertPaid(reference: string) {
   const { data, error } = await db.rpc("order_to_alert", { p_reference: reference });
   if (error) throw new Error(`Could not read order ${reference} for its alert: ${error.message}`);
   if (!data?.to?.length) return; // Already sent, or nobody to tell.
-  await sendEmail(data.to, data.order, `order-${reference}`);
+  await sendEmail({ to: data.to, reply_to: data.order.email, ...alertEmail(data.order) }, `order-${reference}`);
   const done = await db.from("orders").update({ alerted_at: new Date().toISOString() }).eq("reference", reference);
   if (done.error) console.error("alert sent but not marked", reference, done.error.message);
 }

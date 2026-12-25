@@ -83,15 +83,15 @@ export function Hero({ active, setActive, still }: { active: number; setActive: 
             </AnimatePresence>
           </div>
 
-          <div className="glass flex items-center gap-1 justify-self-center rounded-full p-1.5 max-md:order-last" role="group" aria-label="Choose a product">
+          <div className="glass flex items-center gap-1 justify-self-center max-[340px]:gap-0 rounded-full p-1.5 max-md:order-last" role="group" aria-label="Choose a product">
             {heroes.map((x, i) => (
               <button key={x.id} aria-label={`Show ${x.name}`} aria-pressed={i === active} onClick={() => setActive(i)}
-                className={`relative grid size-12 place-items-center overflow-hidden rounded-full transition-all duration-700 ease-silk ${i === active ? "w-20 bg-white" : "hover:bg-white/60"}`}>
+                className={`relative grid size-12 place-items-center overflow-hidden max-[420px]:size-10 rounded-full transition-all duration-700 ease-silk ${i === active ? "w-20 bg-white max-[420px]:w-16" : "hover:bg-white/60"}`}>
                 <Image src={x.image} alt="" width={40} height={40} unoptimized className="h-9 w-9 object-contain" />
                 {i === active && !paused && !still && <i key={active} className="dock-bar absolute inset-x-0 bottom-0 h-[3px] bg-hot" />}
               </button>
             ))}
-            <button className="grid size-12 place-items-center rounded-full hover:bg-white/60" aria-label={paused ? "Play slideshow" : "Pause slideshow"} onClick={() => setPaused(!paused)}>
+            <button className="grid size-12 place-items-center rounded-full hover:bg-white/60 max-[420px]:size-10" aria-label={paused ? "Play slideshow" : "Pause slideshow"} onClick={() => setPaused(!paused)}>
               <svg viewBox="0 0 24 24" className="size-4" fill="currentColor" aria-hidden>{paused ? <path d="M7 4v16l13-8z" /> : <path d="M6 4h4v16H6zM14 4h4v16h-4z" />}</svg>
             </button>
           </div>

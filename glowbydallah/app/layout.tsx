@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Instrument_Sans, Unbounded } from "next/font/google";
 import { Bag } from "@/components/bag";
+import { Account } from "@/components/account";
 import { Store } from "@/components/store";
 import { siteUrl } from "@/lib/checkout";
 import { loadShop } from "@/lib/db";
@@ -22,7 +23,7 @@ export const viewport: Viewport = { themeColor: "#ffd3e0" };
 export default async function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${display.variable} ${sans.variable}`}>
-      <body><Store shop={await loadShop()}><Bag>{children}</Bag></Store></body>
+      <body><Store shop={await loadShop()}><Account><Bag>{children}</Bag></Account></Store></body>
     </html>
   );
 }

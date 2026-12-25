@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test, { beforeEach } from "node:test";
 import { alertEmail, alertPaid } from "../lib/alert.ts";
+import { emailCode } from "../lib/login.ts";
 import { createOrder, orderStatus } from "../lib/checkout.ts";
 import { byStep, FEELS, GOALS, heroProducts, type Product, type Shop } from "../lib/products.ts";
 import { quote, routine, searchProducts, tidy } from "../lib/shop.ts";
@@ -144,4 +145,36 @@ test("an alert already sent is not sent again, and a failed one is not marked as
 test("customer text cannot add code to the alert or break its subject", () => {
   const m = alertEmail({ ...paid, name: "Ada\n<b>x</b>", address: '<img src=x onerror="hi">' });
   assert.ok(!m.html.includes("<img") && !m.html.includes("<b>x") && !m.subject.includes("\n"));
+});
+
+test("a login code is made by Supabase and emailed only to that address", async (t) => {
+  live(); process.env.RESEND_API_KEY = "placeholder";
+  const calls = fake(t, { "rpc/may_send_code": Response.json("ok"), "admin/generate_link": { id: "u", email: "ada@example.com", email_otp: "123456", action_link: "x", hashed_token: "x", redirect_to: "x", verification_type: "magiclink" }, "api.resend.com": { id: "1" } });
+  assert.equal(await emailCode(" Ada@Example.com ", "1.2.3.4"), null);
+  assert.equal(calls[0].body.p_email, "ada@example.com");
+  assert.ok(!JSON.stringify(calls[0].body).includes("1.2.3.4"));
+  assert.deepEqual(calls[2].body.to, ["ada@example.com"]);
+  assert.ok(calls[2].body.text.includes("123456"));
+});
+
+test("no code goes out over the limit, for a bad address, or before setup", async (t) => {
+  t.mock.method(console, "error", () => {});
+  assert.match((await emailCode("ada@example.com", "x"))!, /not switched on/);
+  live(); process.env.RESEND_API_KEY = "placeholder";
+  const calls = fake(t, { "rpc/may_send_code": Response.json("limit") });
+  assert.match((await emailCode("ada@example.com", "x"))!, /Too many/);
+  assert.match((await emailCode("not an email", "x"))!, /check that email/);
+  assert.equal(calls.length, 1);
+});
+
+test("an expired login still lets the order through as a guest", async (t) => {
+  const seen: (string | null)[] = [];
+  t.mock.method(globalThis, "fetch", async (_u: string, init: RequestInit) => {
+    const auth = new Headers(init.headers).get("authorization");
+    seen.push(auth);
+    return auth === "Bearer old" ? Response.json({ code: "PGRST303", message: "JWT expired" }, { status: 401 }) : Response.json({ reference: `demo-${hex}`, ...placed });
+  });
+  assert.ok((await createOrder([{ id: "dew-drop", quantity: 2 }], customer, "website", "old")).demo);
+  assert.equal(seen.length, 2);
+  assert.notEqual(seen[1], "Bearer old");
 });

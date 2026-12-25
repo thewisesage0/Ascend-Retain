@@ -1,17 +1,17 @@
 "use client";
-import { createClient, type Session } from "@supabase/supabase-js";
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { refreshShop, testAlert } from "@/app/admin/actions";
 import { FEELS, GOALS, money, type Row, type Settings } from "@/lib/products";
+import { useAccount, type Db } from "./account";
 import { Drop, worldVars } from "./bits";
+import { SignIn } from "./sign-in";
 
 type Order = {
   reference: string; created_at: string; paid_at: string | null; status: string; demo: boolean; channel: string;
   name: string; email: string; phone: string; address: string; note: string;
   items: { id: string; name: string; quantity: number; total: number }[]; delivery: number; total: number;
 };
-const connect = () => createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!, { auth: { storageKey: "glow-admin" } });
 const WORLDS = [["#fffafb", "#ffd3e0", "#ff9dbc"], ["#ffd0de", "#ff93b3", "#f5628f"], ["#fff0f5", "#ffb9ce", "#ff7ea4"], ["#ffffff", "#ffe6ee", "#ffb6cd"], ["#ffd9ec", "#ff9fcb", "#ef5fa2"]];
 const STEPS = ["Not part of a routine", "1. Cleanse", "2. Mist or tone", "3. Serum or treatment", "4. Moisturise", "5. Body"];
 const TAGS: Record<string, string> = { dry: "Dry skin", oily: "Oily skin", sensitive: "Sensitive skin", balanced: "Balanced skin", glow: "More glow", calm: "More calm", clear: "A cleaner feel", soft: "Softer all over" };
@@ -19,24 +19,22 @@ const BLANK: Row = { id: "", word: "", name: "", kind: "", size: "", price: 0, l
 const panel = "rounded-3xl bg-white p-5 md:p-7 shadow-[0_12px_40px_-24px_#b0204f80]";
 
 export function Admin({ demo }: { demo: boolean }) {
-  const [db] = useState(connect);
-  const [session, setSession] = useState<Session | null>();
+  const { user: person, db, load, signOut } = useAccount();
   const [allowed, setAllowed] = useState<boolean | null>(null);
   const [tab, setTab] = useState<"Orders" | "Products" | "Settings">("Orders");
-  const user = session?.user.id;
+  const user = person?.id;
 
   useEffect(() => {
-    const { data } = db.auth.onAuthStateChange((_e, s) => setSession(s));
-    return () => data.subscription.unsubscribe();
-  }, [db]);
+    load();
+  }, [load]);
   useEffect(() => {
     setAllowed(null);
     // Outside the auth callback, because Supabase calls made inside it can lock up.
-    if (user) db.rpc("am_i_admin").then(({ data, error }) => setAllowed(!error && data === true));
+    if (user && db) db.rpc("am_i_admin").then(({ data, error }) => setAllowed(!error && data === true));
   }, [db, user]);
 
   const published = useCallback(async () => {
-    const token = (await db.auth.getSession()).data.session?.access_token;
+    const token = (await db?.auth.getSession())?.data.session?.access_token;
     if (token) await refreshShop(token).catch(() => {});
   }, [db]);
 
@@ -45,12 +43,12 @@ export function Admin({ demo }: { demo: boolean }) {
       <div className="mx-auto max-w-[1000px]">
         <header className="flex flex-wrap items-center justify-between gap-3">
           <a href="/" className="display flex min-h-12 items-center gap-2 !font-normal"><Drop className="size-4 text-hot" />glowbydallah</a>
-          {session && <button className="min-h-11 px-2 underline underline-offset-4" onClick={() => db.auth.signOut()}>Sign out</button>}
+          {person && <button className="min-h-11 px-2 underline underline-offset-4" onClick={signOut}>Sign out</button>}
         </header>
 
-        {session === undefined || (session && allowed === null) ? <p className="py-20 text-center">Loading…</p>
-          : !session ? <SignIn db={db} />
-          : !allowed ? <div className={`${panel} mx-auto mt-16 max-w-[440px]`}><h1 className="text-2xl">No access</h1><p className="mt-3">{session.user.email} is not on the admin list for this shop.</p></div>
+        {person === undefined || !db || (person && allowed === null) ? <p className="py-20 text-center">Loading…</p>
+          : !person ? <div className={`${panel} mx-auto mt-12 max-w-[440px]`}><h1 className="mb-5 text-3xl">Welcome back.</h1><SignIn password /></div>
+          : !allowed ? <div className={`${panel} mx-auto mt-16 max-w-[440px]`}><h1 className="text-2xl">No access</h1><p className="mt-3">{person.email} is not on the admin list for this shop.</p></div>
           : (
             <>
               {demo && <p className="mt-4 rounded-2xl bg-petal px-5 py-4"><b>Test mode.</b> Orders are saved here, but no money is taken. The setup guide explains how to switch on real payments.</p>}
@@ -67,30 +65,7 @@ export function Admin({ demo }: { demo: boolean }) {
   );
 }
 
-type Db = ReturnType<typeof connect>;
 type Section = { db: Db; published: () => Promise<void> };
-
-function SignIn({ db }: { db: Db }) {
-  const [error, setError] = useState("");
-  const [busy, setBusy] = useState(false);
-  async function submit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const f = new FormData(e.currentTarget);
-    setBusy(true); setError("");
-    const { error } = await db.auth.signInWithPassword({ email: String(f.get("email")).trim(), password: String(f.get("password")) });
-    if (error) setError(error.code === "invalid_credentials" ? "That email or password is not right." : error.message);
-    setBusy(false);
-  }
-  return (
-    <form onSubmit={submit} className={`${panel} mx-auto mt-12 max-w-[440px] space-y-4`}>
-      <h1 className="text-3xl">Welcome back.</h1>
-      <label className="block text-sm font-medium">Email<input className="field mt-1.5" name="email" type="email" autoComplete="username" required /></label>
-      <label className="block text-sm font-medium">Password<input className="field mt-1.5" name="password" type="password" autoComplete="current-password" required /></label>
-      {error && <p role="alert" className="rounded-2xl bg-petal px-4 py-3 text-sm">{error}</p>}
-      <button className="btn btn-ink w-full" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
-    </form>
-  );
-}
 
 const NAMES: Record<string, string> = { pending: "Not paid", paid: "Paid, to pack", packed: "Packed", shipped: "On its way", delivered: "Delivered", cancelled: "Cancelled" };
 
