@@ -85,6 +85,10 @@ const handler = createMcpHandler(
   },
   {
     serverInfo: { name: "glowbydallah", version: "2.0.0" },
+    // The tools never change while the shop runs, so nobody needs live updates.
+    // Left on, each AI app holds a connection open until the host cuts it off, which uses up the hosting allowance.
+    maxSubscriptions: 0,
+    capabilities: { tools: { listChanged: false } },
     instructions:
       "You help people shop GlowbyDallah skincare. Prices are in Nigerian naira. Do not promise medical results." +
       (isDemo() ? " This store is in test mode: no money is taken and nothing is shipped." : ""),

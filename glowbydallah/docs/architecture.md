@@ -26,6 +26,7 @@ Built with Next.js, Tailwind CSS, Motion (animation), Lenis (smooth scroll) and 
 - **A payment counts only after Paystack confirms it.** The `/order` page asks Paystack and does not trust the web address.
 - **Customers see only their own things.** Profiles are limited by row level security. Past orders come from `my_orders`, which leaves out the shop's notes. It includes guest and AI chat orders with the same confirmed email, without their address.
 - **Accounts never block a sale.** Guest checkout always works, and an expired login turns into a guest order.
+- **The AI chat connection has no live updates.** Every request is short, because open connections use up the hosting allowance.
 - **Login codes are limited** per email, per visitor and per day, in `may_send_code`.
 - **Both secret keys or no money.** Without them the shop stays in test mode and says so.
 - **A webhook must be signed.** Even then, the server asks Paystack again before trusting it.
