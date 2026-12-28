@@ -22,8 +22,8 @@ const readOnly = { readOnlyHint: true, openWorldHint: false };
 const handler = createMcpHandler(
   (server) => {
     server.registerTool("search_products", {
-      title: "Search GlowbyDallah products",
-      description: "Find GlowbyDallah skincare by need, ingredient or budget. Leave query empty to list everything.",
+      title: "Search Petalune products",
+      description: "Find Petalune skincare by need, ingredient or budget. Leave query empty to list everything.",
       inputSchema: z.object({
         query: z.string().max(120).optional().describe("Words such as: dry skin serum"),
         max_price: z.number().positive().optional().describe("Highest price in naira"),
@@ -33,7 +33,7 @@ const handler = createMcpHandler(
 
     server.registerTool("get_product", {
       title: "Get one product",
-      description: "Full details for one GlowbyDallah product.",
+      description: "Full details for one Petalune product.",
       inputSchema: z.object({ id: z.string() }),
       annotations: readOnly,
     }, async ({ id }) => {
@@ -64,7 +64,7 @@ const handler = createMcpHandler(
           items: o.quote.lines.map((l) => `${l.quantity} x ${l.name}: ${money(l.total)}`),
           delivery: o.quote.delivery ? money(o.quote.delivery) : "Free",
           total: money(o.quote.total),
-          note: o.demo ? "TEST MODE: tell the shopper this is a test link, no money will be taken and nothing will be shipped." : "The order is placed once payment succeeds.",
+          note: o.demo ? "CONCEPT STORE: tell the shopper this is a demo link, no money will be taken and nothing will be shipped." : "The order is placed once payment succeeds.",
           ...(canLogin() ? { track_order: `After paying, the shopper can follow this order at ${siteUrl()}/account by logging in with ${customer.email}. Tell them this in one short sentence.` } : {}),
         });
       } catch (e) {
@@ -84,14 +84,14 @@ const handler = createMcpHandler(
     });
   },
   {
-    serverInfo: { name: "glowbydallah", version: "2.0.0" },
+    serverInfo: { name: "petalune", version: "2.0.0" },
     // The tools never change while the shop runs, so nobody needs live updates.
     // Left on, each AI app holds a connection open until the host cuts it off, which uses up the hosting allowance.
     maxSubscriptions: 0,
     capabilities: { tools: { listChanged: false } },
     instructions:
-      "You help people shop GlowbyDallah skincare. Prices are in Nigerian naira. Do not promise medical results." +
-      (isDemo() ? " This store is in test mode: no money is taken and nothing is shipped." : ""),
+      "You help people shop Petalune skincare. Prices are in Nigerian naira. Do not promise medical results." +
+      (isDemo() ? " This is a concept store: say so before checkout. No money is taken and nothing is shipped." : ""),
   },
 );
 

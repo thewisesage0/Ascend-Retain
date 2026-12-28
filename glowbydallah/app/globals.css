@@ -17,6 +17,9 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-stopped { overflow: hidden; }
 body { font-family: var(--font-sans); overflow-x: clip; }
 h1, h2, h3, .display { font-family: var(--font-display); font-weight: 300; letter-spacing: -0.045em; line-height: 1.04; text-wrap: balance; }
+/* Moving between pages is a soft cross-fade instead of a white flash. */
+@view-transition { navigation: auto; }
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: .45s; animation-timing-function: var(--ease-silk); }
 ::selection { background: var(--color-petal); }
 :focus-visible { outline: 2px solid var(--color-hot); outline-offset: 3px; }
 button { cursor: pointer; }
@@ -24,7 +27,7 @@ button { cursor: pointer; }
 /* Glass surfaces */
 /* Performance rule for this file: only animate transform and opacity. No live blur, mask or
    filter on anything that moves or sits over moving content. */
-.glass { background: linear-gradient(140deg, #fffffff0, #ffffffc4); box-shadow: inset 0 0 0 1px #ffffffa8, inset 0 1px 0 #fff, 0 12px 40px -16px #b0204f40; }
+.glass { background: linear-gradient(140deg, #fffffff5, #fff5f8e0); box-shadow: inset 0 0 0 1px #ffffffa8, inset 0 1px 0 #fff, 0 12px 40px -16px #b0204f40; }
 
 /* Buttons */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 48px; padding: 0 1.5rem; border-radius: 99px; font-weight: 600; white-space: nowrap; transition: transform .5s var(--ease-silk), background-position .7s var(--ease-silk), box-shadow .5s; }
@@ -43,6 +46,9 @@ button { cursor: pointer; }
 .bloom { position: absolute; left: 50%; top: 104%; width: 400px; height: 400px; margin: -200px; border-radius: 50%; background: radial-gradient(circle, var(--w2) 0 30%, var(--w3) 56%, transparent 70%); will-change: transform; animation: bloom 1.15s cubic-bezier(.4, 0, .2, 1) both; }
 @keyframes bloom { from { transform: scale(0); } to { transform: scale(var(--grow, 9)); } }
 .ghost { font-family: var(--font-display); font-weight: 400; letter-spacing: -.085em; line-height: 1; font-size: min(25vw, 60svh); background: linear-gradient(180deg, #fff 20%, #ffffff38 92%); -webkit-background-clip: text; background-clip: text; color: transparent; padding: 0 .1em .16em; }
+.moon-spot { position: absolute; left: 50%; top: 45%; width: min(86svh, 62vw); aspect-ratio: 1; transform: translate(-50%, -50%); }
+.moon { position: absolute; inset: 0; border-radius: 50%; will-change: transform; background: radial-gradient(circle at 62% 38%, #ffffff40, transparent 62%); box-shadow: inset -34px 26px 60px -22px #fff, inset -7px 5px 10px -4px #fff; }
+@media (max-width: 47.99rem) { .moon-spot { top: 38%; width: 92vw; } }
 .floor-shadow { position: absolute; left: 8%; right: 8%; bottom: -7%; height: 20%; background: radial-gradient(50% 50%, #a3164b59, #a3164b1f 55%, transparent); }
 .float { will-change: transform; animation: float 9s ease-in-out infinite alternate; }
 @keyframes float { from { transform: translateY(-14px) rotate(-5deg); } to { transform: translateY(16px) rotate(7deg); } }
@@ -86,7 +92,7 @@ dialog[open]::backdrop { opacity: 1; }
   .ritual-photo::after { inset: 0 0 0 -1px; background: linear-gradient(90deg, var(--w2) 1%, transparent 40%); }
 }
 
-.wordmark { font-family: var(--font-display); font-weight: 400; letter-spacing: -.085em; line-height: 1; font-size: 12.3vw; background: linear-gradient(180deg, #fff, #ffffff2e); -webkit-background-clip: text; background-clip: text; color: transparent; padding: 0 .06em .24em 0; }
+.wordmark { font-family: var(--font-display); font-weight: 400; letter-spacing: -.085em; line-height: 1; font-size: 18.4vw; background: linear-gradient(180deg, #fff, #ffffff2e); -webkit-background-clip: text; background-clip: text; color: transparent; padding: 0 .06em .24em 0; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }

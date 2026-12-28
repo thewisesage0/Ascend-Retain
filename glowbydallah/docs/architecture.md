@@ -28,7 +28,7 @@ Built with Next.js, Tailwind CSS, Motion (animation), Lenis (smooth scroll) and 
 - **Accounts never block a sale.** Guest checkout always works, and an expired login turns into a guest order.
 - **The AI chat connection has no live updates.** Every request is short, because open connections use up the hosting allowance.
 - **Login codes are limited** per email, per visitor and per day, in `may_send_code`.
-- **Both secret keys or no money.** Without them the shop stays in test mode and says so.
+- **Both secret keys or no money.** Without them the shop stays a "Concept store" and says so.
 - **A webhook must be signed.** Even then, the server asks Paystack again before trusting it.
 
 ## ADR 1: No database yet
@@ -61,6 +61,16 @@ Built with Next.js, Tailwind CSS, Motion (animation), Lenis (smooth scroll) and 
 - An unpaid order does not hold stock, so two people can still pay for the last item. The later order is flagged.
 - `place_order` and `order_summary` are open to the public on purpose. Supabase's security check warns about them. Orders are limited to 10 unpaid per email each hour, and a summary never includes customer details.
 - Free Supabase projects can be paused after a quiet week. A daily request to `/api/health` makes that less likely, but does not guarantee it.
+
+## ADR 3: A concept store with its own repository
+
+**Status:** Accepted, 28 December 2026
+
+**Context:** The shop is now a portfolio piece under a made-up brand, Petalune. It used to be a folder inside another project's repository.
+
+**Decision:** Give it its own repository, and keep the full shop (accounts, stock, AI chat, payments) with payments off.
+
+**Consequences:** Changes here cannot affect other sites. Turning it into a client's real shop means changing the brand, products and photos, then adding the payment keys.
 
 ## When to add more
 

@@ -19,7 +19,7 @@ export function alertEmail(o: AlertOrder) {
     subject: `New order: ${money(o.total)} from ${o.name.replace(/\s+/g, " ")}`,
     html: `<!doctype html><html lang="en"><body style="margin:0;padding:24px 12px;background:#ffe6ee;font-family:Arial,Helvetica,sans-serif;font-size:16px;line-height:1.5;color:#3a0a1e">
 <div style="max-width:520px;margin:0 auto;padding:28px;background:#ffffff;border-radius:24px">
-<p style="margin:0;color:#d81e5b;font-weight:bold">glowbydallah</p>
+<p style="margin:0;color:#d81e5b;font-weight:bold">petalune</p>
 <h1 style="margin:12px 0 4px;font-size:26px;line-height:1.2">You have a new order.</h1>
 <p style="margin:0 0 20px;color:#7d4a5e">Paid, and ready to pack. It came from ${from}.</p>
 ${o.note ? `<p style="margin:0 0 20px;padding:12px 16px;background:#ffd3e0;border-radius:12px;font-weight:bold">${esc(o.note)}</p>` : ""}

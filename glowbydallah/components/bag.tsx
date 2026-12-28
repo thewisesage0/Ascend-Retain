@@ -12,7 +12,7 @@ type BagApi = { count: number; add: (ids: string[]) => void; open: () => void; c
 const Ctx = createContext<BagApi>(null!);
 export const useBag = () => useContext(Ctx);
 
-const DIRTY = "glow-bag-dirty", OWNER = "glow-bag-owner";
+const DIRTY = "petalune-bag-dirty", OWNER = "petalune-bag-owner";
 
 /** Keeps the bag the same on every device a shopper is logged in on. */
 function useSync(uid: string | undefined, bag: Line[], set: (l: Line[]) => void) {
@@ -70,7 +70,7 @@ export function Bag({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     try {
-      const saved = JSON.parse(localStorage.getItem("glow-bag") ?? "[]") as Line[];
+      const saved = JSON.parse(localStorage.getItem("petalune-bag") ?? "[]") as Line[];
       setItems(tidy(shop, saved));
     } catch { /* a broken saved bag is just an empty bag */ }
     setReady(true);
@@ -81,7 +81,7 @@ export function Bag({ children }: { children: ReactNode }) {
   /** Every change the shopper makes goes through here, so it is also sent to their account. */
   const update = (fn: (s: Line[]) => Line[]) => { localStorage.setItem(DIRTY, "1"); setItems(fn); };
   useSync(ready ? user?.id : undefined, saved, setItems);
-  useEffect(() => { if (ready) localStorage.setItem("glow-bag", JSON.stringify(saved)); }, [saved, ready]);
+  useEffect(() => { if (ready) localStorage.setItem("petalune-bag", JSON.stringify(saved)); }, [saved, ready]);
 
   const open = () => { setStep("bag"); setError(""); if (!dlg.current?.open) dlg.current?.showModal(); };
   const close = () => dlg.current?.close();
@@ -200,6 +200,7 @@ export function Bag({ children }: { children: ReactNode }) {
                   <Totals q={q} />
                   {error && <p role="alert" className="mt-3 rounded-2xl bg-petal px-4 py-3 text-sm">{error}</p>}
                   <button className="btn btn-ink mt-4 w-full" disabled={busy}>{busy ? "Opening payment…" : `Pay ${money(q.total)} with Paystack`}</button>
+                  {shop.demo && <p className="mt-3 text-center text-sm text-soft">Concept store. No money is taken.</p>}
                 </footer>
               </form>
             )}

@@ -14,7 +14,8 @@ const DECOR = [
 const SPOTS = ["left-[4%] top-[17%] w-[min(24vw,300px)]", "right-[5%] top-[13%] w-[min(26vw,330px)]", "right-[17%] bottom-[20%] w-[min(17vw,190px)] max-md:hidden"];
 
 export function Hero({ active, setActive, still }: { active: number; setActive: (n: number) => void; still: boolean }) {
-  const heroes = heroProducts(useStore());
+  const shop = useStore();
+  const heroes = heroProducts(shop);
   const p = heroes[active];
   const { add } = useBag();
   const [paused, setPaused] = useState(false);
@@ -50,12 +51,15 @@ export function Hero({ active, setActive, still }: { active: number; setActive: 
       {prev !== p && <div key={`bloom-${p.id}`} aria-hidden className="bloom" style={worldVars(p)} />}
       {!first && <div key={p.id} className="world world-in" style={worldVars(p)} />}
 
-      {/* Ghost word */}
+      {/* A crescent of light that travels around the bottle as the products change */}
+      <div aria-hidden className="moon-spot"><motion.i className="moon" initial={{ rotate: -70, opacity: 0 }} animate={{ rotate: active * 72, opacity: 1 }} transition={{ duration: 1.8, ease: silk }} /></div>
+
+      {/* Ghost word. Letters fade one by one, because fading them as a group is slow to draw. */}
       <div aria-hidden className="absolute inset-x-0 top-[43%] flex -translate-y-1/2 justify-center max-md:top-[25%]">
         <AnimatePresence mode="popLayout">
-          <motion.span key={p.id} className="flex whitespace-nowrap" exit={{ opacity: 0, scale: 1.05 }} transition={{ duration: 0.35 }}>
+          <motion.span key={p.id} className="flex whitespace-nowrap">
             {[...p.word].map((c, i) => (
-              <motion.span key={i} className="ghost -mx-[.06em]" style={{ willChange: "transform, opacity" }} initial={{ y: "42%", opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 1.3, ease: silk, delay: 0.3 + i * 0.06 }}>{c}</motion.span>
+              <motion.span key={i} className="ghost -mx-[.06em]" style={{ willChange: "transform, opacity" }} initial={{ y: "42%", opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ opacity: 0, transition: { duration: 0.3 } }} transition={{ duration: 1.3, ease: silk, delay: 0.3 + i * 0.06 }}>{c}</motion.span>
             ))}
           </motion.span>
         </AnimatePresence>
@@ -63,7 +67,7 @@ export function Hero({ active, setActive, still }: { active: number; setActive: 
 
       {/* Petals, drops and pearls */}
       <AnimatePresence>
-        <motion.div key={p.id} aria-hidden className="absolute inset-0" exit={{ opacity: 0, x: -90 }} transition={{ duration: 0.4 }}>
+        <motion.div key={p.id} aria-hidden className="absolute inset-0">
           {DECOR[active % DECOR.length].map((d, i) => <Decor key={d} name={d} spot={SPOTS[i]} i={i} mx={mx} my={my} still={still} />)}
         </motion.div>
       </AnimatePresence>
@@ -72,7 +76,8 @@ export function Hero({ active, setActive, still }: { active: number; setActive: 
       <div className="absolute inset-x-0 bottom-0 z-30 px-5 pb-5 md:px-10 md:pb-8">
         <div className="mx-auto grid max-w-[1500px] items-end gap-4 md:grid-cols-[1fr_auto_1fr] md:gap-6">
           <div className="max-w-[420px]">
-            <h1 className="sr-only">GlowbyDallah skincare</h1>
+            <h1 className="sr-only">Petalune skincare</h1>
+            {shop.demo && <p className="mb-2 inline-block rounded-full bg-white/55 px-3 py-1 text-xs font-semibold">Concept store</p>}
             <AnimatePresence mode="wait">
               <motion.div key={p.id} initial="off" animate="on" exit={{ opacity: 0, y: -14, transition: { duration: 0.25 } }} transition={{ staggerChildren: 0.09, delayChildren: 0.25 }}>
                 <span className="block overflow-hidden pb-2">
@@ -113,7 +118,7 @@ function Decor({ name, spot, i, mx, my, still }: { name: string; spot: string; i
   const y = useTransform(my, (v: number) => v * depth);
   return (
     <motion.div className={`absolute ${spot}`} style={{ x, y, scale: name.startsWith("petal") ? 0.62 : 0.9 }}>
-      <motion.div initial={{ opacity: 0, scale: 0.4, y: 160, rotate: 50 }} animate={{ opacity: 1, scale: 1, y: 0, rotate: 0 }} transition={{ duration: 1.7, ease: silk, delay: 0.35 + i * 0.12 }}>
+      <motion.div initial={{ opacity: 0, scale: 0.4, y: 160, rotate: 50 }} animate={{ opacity: 1, scale: 1, y: 0, rotate: 0 }} exit={{ opacity: 0, x: -90, transition: { duration: 0.35 } }} transition={{ duration: 1.7, ease: silk, delay: 0.35 + i * 0.12 }}>
         <Image src={`/img/${name}.webp`} alt="" width={500} height={500} unoptimized loading="eager" className="float h-auto w-full" style={{ animationDelay: `${-i * 3}s`, animationPlayState: still ? "paused" : "running" }} />
       </motion.div>
     </motion.div>

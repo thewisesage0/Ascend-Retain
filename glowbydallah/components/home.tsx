@@ -5,7 +5,7 @@ import { motion, useScroll, useTransform } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { heroProducts, money } from "@/lib/products";
 import { useBag } from "./bag";
-import { Drop } from "./bits";
+import { Mark } from "./bits";
 import { Chat } from "./chat";
 import { Hero } from "./hero";
 import { Match } from "./match";
@@ -16,7 +16,7 @@ import { Traveller } from "./traveller";
 
 const LINKS = [["Shop", "#shop"], ["Skin match", "#match"], ["Ritual", "#ritual"], ["Ask AI", "#ask"]];
 
-export function Home({ demo }: { demo: boolean }) {
+export function Home() {
   const [active, setActive] = useState(0);
   const [landed, setLanded] = useState(false);
   const [away, setAway] = useState(false);
@@ -32,13 +32,13 @@ export function Home({ demo }: { demo: boolean }) {
     return () => { mo.disconnect(); lenis.destroy(); };
   }, []);
 
-  if (!heroes.length) return <main className="grid min-h-svh place-content-center bg-petal p-6 text-center"><h1 className="text-3xl">glowbydallah</h1><p className="mt-4 text-lg">The shelf is being filled. Come back soon.</p></main>;
+  if (!heroes.length) return <main className="grid min-h-svh place-content-center bg-petal p-6 text-center"><h1 className="text-3xl">petalune</h1><p className="mt-4 text-lg">The shelf is being filled. Come back soon.</p></main>;
 
   return (
     <>
       <header className="fixed inset-x-0 top-0 z-50 px-4 pt-4 md:px-8 md:pt-5">
         <div className="mx-auto flex max-w-[1500px] items-center justify-between">
-          <a href="#top" className="glass display flex min-h-12 items-center gap-2 rounded-full px-4 !font-normal max-[359px]:px-3 max-[359px]:text-sm md:px-5"><Drop className="size-4 text-hot" />glowbydallah</a>
+          <a href="#top" className="glass display flex min-h-12 items-center gap-2 rounded-full px-4 !font-normal max-[359px]:px-3 max-[359px]:text-sm md:px-5"><Mark className="size-5 text-hot" />petalune</a>
           <nav aria-label="Main" className="glass hidden rounded-full p-1 lg:flex">
             {LINKS.map(([t, h]) => <a key={h} href={h} className="flex min-h-10 items-center rounded-full px-5 font-medium transition duration-500 hover:bg-white">{t}</a>)}
           </nav>
@@ -60,14 +60,14 @@ export function Home({ demo }: { demo: boolean }) {
         <Ritual />
         <Chat />
       </main>
-      <Footer demo={demo} />
+      <Footer />
     </>
   );
 }
 
-function Footer({ demo }: { demo: boolean }) {
+function Footer() {
   const ref = useRef<HTMLElement>(null);
-  const { settings } = useStore();
+  const { settings, demo } = useStore();
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end end"] });
   const y = useTransform(scrollYProgress, [0, 1], ["70%", "0%"]);
   return (
@@ -77,11 +77,11 @@ function Footer({ demo }: { demo: boolean }) {
         <nav aria-label="Footer"><ul className="space-y-1">{LINKS.map(([t, h]) => <li key={h}><a href={h} className="inline-flex min-h-10 items-center text-lg underline-offset-4 hover:underline">{t}</a></li>)}</ul></nav>
         <div className="space-y-3 leading-relaxed">
           <p>Delivery is {money(settings.delivery_fee)}, and free from {money(settings.free_delivery_from)}.</p>
-          <p>Payments go through Paystack.</p>
-          {demo && <p className="inline-block rounded-2xl bg-white/60 px-4 py-2 text-sm">Test mode. Orders are not real yet, and no money is taken.</p>}
+          {!demo && <p>Payments go through Paystack.</p>}
+          {demo && <p className="max-w-[38ch] rounded-2xl bg-white/60 px-4 py-3 text-sm"><b>Concept store.</b> Petalune is a design demo. You can try everything, but nothing is sold and no money is taken.</p>}
         </div>
       </div>
-      <motion.p aria-hidden style={{ y }} className="wordmark mt-16 -mb-[.16em] text-center">glowbydallah</motion.p>
+      <motion.p aria-hidden style={{ y }} className="wordmark mt-14 -mb-[.2em] text-center">petalune</motion.p>
     </footer>
   );
 }

@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react
 import { refreshShop, testAlert } from "@/app/admin/actions";
 import { FEELS, GOALS, money, type Row, type Settings } from "@/lib/products";
 import { useAccount, type Db } from "./account";
-import { Drop, worldVars } from "./bits";
+import { Mark, worldVars } from "./bits";
 import { SignIn } from "./sign-in";
 
 type Order = {
@@ -42,7 +42,7 @@ export function Admin({ demo }: { demo: boolean }) {
     <main className="min-h-svh bg-[linear-gradient(165deg,#fff4f7,#ffd3e0)] px-4 py-5 md:px-8">
       <div className="mx-auto max-w-[1000px]">
         <header className="flex flex-wrap items-center justify-between gap-3">
-          <a href="/" className="display flex min-h-12 items-center gap-2 !font-normal"><Drop className="size-4 text-hot" />glowbydallah</a>
+          <a href="/" className="display flex min-h-12 items-center gap-2 !font-normal"><Mark className="size-5 text-hot" />petalune</a>
           {person && <button className="min-h-11 px-2 underline underline-offset-4" onClick={signOut}>Sign out</button>}
         </header>
 

@@ -45,7 +45,7 @@ export function Shop({ hidden }: { hidden: string | null }) {
       <dialog ref={dlg} className="modal" aria-label={view.name} data-lenis-prevent onClick={(e) => e.target === dlg.current && dlg.current?.close()}>
         <div className="grid md:grid-cols-2">
           <div className="card !rounded-none grid grid-cols-1 grid-rows-1 h-[38svh] place-items-center p-8 md:h-full md:min-h-[560px]" style={worldVars(view)}>
-            <Image src={view.image} alt={`${view.name} by GlowbyDallah`} width={520} height={720} unoptimized className="h-full max-h-[460px] w-full object-contain" />
+            <Image src={view.image} alt={`${view.name} by Petalune`} width={520} height={720} unoptimized className="h-full max-h-[460px] w-full object-contain" />
           </div>
           <div className="flex flex-col p-6 md:p-10">
             <div className="flex items-start justify-between gap-4">

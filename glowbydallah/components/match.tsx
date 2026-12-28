@@ -66,7 +66,7 @@ export function Match() {
                       {(step === 0 ? FEEL : GOAL).map(([id, title, text]) => (
                         <button key={id} onPointerEnter={() => setHover(id)} onPointerLeave={() => setHover(null)} onFocus={() => setHover(id)} onBlur={() => setHover(null)}
                           onClick={() => { setHover(null); if (step === 0) setFeel(id as Feel); else setGoal(id as Goal); }}
-                          className="glass rounded-3xl p-5 text-left transition duration-500 ease-silk hover:-translate-y-1 hover:bg-white md:p-6">
+                          className="glass flex flex-col rounded-3xl p-5 text-left transition duration-500 ease-silk hover:-translate-y-1 hover:bg-white md:p-6">
                           <span className="block text-lg font-semibold">{title}</span><span className="mt-1 block text-soft">{text}</span>
                         </button>
                       ))}

@@ -1,8 +1,8 @@
-# GlowbyDallah
+# Petalune
 
-A skincare shop you can use two ways: on the website, or by chatting with ChatGPT or Claude. Both use the same live products, and both end in a Paystack payment link. Products, stock and orders are kept in Supabase and managed at `/admin`.
+A concept skincare store you can shop two ways: on the website, or by chatting with ChatGPT or Claude. Both use the same live products, and both end in a payment link. Products, stock and orders are kept in Supabase and managed at `/admin`.
 
-**It starts in test mode.** Orders are saved, but no money moves until both secret keys below are added.
+**It is a demo.** The brand, products and prices are made up. Orders are saved, but no money moves and the site says "Concept store" until both secret keys below are added.
 
 ## Run it
 
@@ -15,6 +15,10 @@ pnpm typecheck
 ```
 
 A new database needs the files in `supabase/migrations`, run in order.
+
+## Keep it smooth
+
+Only animate `transform` and `opacity`. Blurs, masks and shadows are fine on things that stay still, but on anything that moves they make phones lag.
 
 ## Log in
 
@@ -44,7 +48,7 @@ Never put these two keys in the code or in a chat.
 ## Switch on email (login codes and order alerts)
 
 1. In Resend, create an API key with **Sending access** only.
-2. In Vercel, add it as `RESEND_API_KEY`. Also set `ALERT_FROM`, for example `GlowbyDallah <orders@your-domain.com>`. The domain must be verified in Resend. Then redeploy.
+2. In Vercel, add it as `RESEND_API_KEY`. Also set `ALERT_FROM`, for example `Petalune <orders@your-domain.com>`. The domain must be verified in Resend. Then redeploy.
 3. Open `/admin`, Settings, and press **Send me a test alert**.
 
 Login codes are limited to 60 a day in total, so order alerts always have room in the free Resend plan. Raise the limit in `may_send_code` if you move to a paid plan.
@@ -58,7 +62,7 @@ Everyone in `private.admins` gets the alerts. Test orders do not send one. If an
 | Change prices, stock, words or photos | `/admin`, Products |
 | Pack and ship | `/admin`, Orders, **To do**. Never ship from **Not paid** or **Test**. |
 | Change delivery prices | `/admin`, Settings |
-| Show the shop on Google | `/admin`, Settings, once the real products are in |
+| Show the shop on Google | `/admin`, Settings. Leave it off while the store is a demo. |
 
 If two people pay for the last item at the same moment, the second order carries a "Not enough stock" note. Contact that customer to refund or swap.
 

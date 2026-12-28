@@ -4,12 +4,12 @@ import { AnimatePresence, motion, useInView } from "motion/react";
 import { useEffect, useRef, useState } from "react";
 import { byStep, money } from "@/lib/products";
 import { quote } from "@/lib/shop";
-import { Drop, FadeUp, Rise, silk, worldVars } from "./bits";
+import { Mark, FadeUp, Rise, silk, worldVars } from "./bits";
 import { useStore } from "./store";
 
 const GUIDE = {
-  ChatGPT: ["Open Settings, then the apps or connectors page.", "Turn on developer mode if you are asked, and create a new app.", "Paste the store link and choose no sign-in.", "Start a chat and ask for GlowbyDallah."],
-  Claude: ["Open Settings, then Connectors.", "Choose to add a custom connector.", "Paste the store link and save.", "Start a chat and ask for GlowbyDallah."],
+  ChatGPT: ["Open Settings, then the apps or connectors page.", "Turn on developer mode if you are asked, and create a new app.", "Paste the store link and choose no sign-in.", "Start a chat and ask for Petalune."],
+  Claude: ["Open Settings, then Connectors.", "Choose to add a custom connector.", "Paste the store link and save.", "Start a chat and ask for Petalune."],
 };
 type App = keyof typeof GUIDE;
 
@@ -42,7 +42,7 @@ export function Chat() {
       <div className="mx-auto grid max-w-[1360px] items-center gap-14 lg:grid-cols-[1.1fr_1fr] lg:gap-20">
         <div className="min-w-0">
           <Rise lines={["Or just ask.", <span key="2" className="text-hot">Your AI can shop here.</span>]} className="text-[clamp(1.9rem,4.5vw,4.4rem)]" />
-          <FadeUp className="mt-6 max-w-[46ch] text-lg leading-relaxed text-soft">Connect GlowbyDallah to ChatGPT or Claude once. After that, say what your skin needs and get a Paystack link right in the chat.</FadeUp>
+          <FadeUp className="mt-6 max-w-[46ch] text-lg leading-relaxed text-soft">Connect Petalune to ChatGPT or Claude once. After that, say what your skin needs and get a Paystack link right in the chat.</FadeUp>
 
           <FadeUp className="mt-10 max-w-[560px]">
             <div role="group" aria-label="Choose your app" className="glass inline-flex rounded-full p-1.5">
@@ -55,7 +55,7 @@ export function Chat() {
             </div>
             <ol className="mt-6 list-decimal space-y-2 pl-5 marker:font-semibold marker:text-hot">{GUIDE[app].map((s) => <li key={s} className="pl-2">{s}</li>)}</ol>
             <div className="glass mt-7 flex items-center gap-3 rounded-full p-1.5 pl-6">
-              <code id="mcp-url" className="min-w-0 flex-1 truncate text-sm">{url}</code>
+              <code id="mcp-url" className="min-w-0 flex-1 truncate font-sans font-medium">{url}</code>
               <button className="btn btn-ink !min-h-11" onClick={copy}>{copied ? "Copied" : "Copy link"}</button>
             </div>
             <p className="mt-4 text-sm text-soft">Menu names can change, and some plans may not allow custom apps yet.</p>
@@ -64,7 +64,7 @@ export function Chat() {
 
         <motion.div ref={ref} role="img" aria-label="Example chat: a shopper asks for a product and gets a Paystack payment link" className="mx-auto w-full max-w-[440px]" initial={{ opacity: 0, y: 90, rotate: 5 }} whileInView={{ opacity: 1, y: 0, rotate: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: 1.4, ease: silk }}>
           <div className="glass flex h-[640px] flex-col rounded-[44px] p-5" aria-hidden>
-            <p className="flex items-center justify-center gap-2 pb-4 text-sm font-semibold"><Drop className="size-4 text-hot" /> GlowbyDallah is connected</p>
+            <p className="flex items-center justify-center gap-2 pb-4 text-sm font-semibold"><Mark className="size-5 text-hot" /> Petalune is connected</p>
             <div className="flex flex-1 flex-col justify-end gap-3 overflow-hidden">
               <AnimatePresence initial={false}>
                 {n >= 1 && <Bubble key="a" me>My skin feels so dry. Anything under {money(budget)}?</Bubble>}

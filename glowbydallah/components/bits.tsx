@@ -14,6 +14,16 @@ export function Drop({ className = "" }: { className?: string }) {
   );
 }
 
+/** The logo: one petal, split so its darker half is a crescent moon. */
+export function Mark({ className = "" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden fill="currentColor">
+      <path d="M12 1.5C6.5 7.5 3.7 11 3.7 15.2a8.3 8.3 0 0 0 12.6 7.1C8.5 20.5 7.3 10.5 12 1.5Z" />
+      <path d="M13.8 4.3c-2.3 7-1.2 13.6 4.5 16.2a8.3 8.3 0 0 0 2-5.3c0-3.6-2.3-6.6-6.5-10.9Z" opacity=".5" />
+    </svg>
+  );
+}
+
 /** Heading whose lines rise out of a mask. */
 export function Rise({ lines, as = "h2", className = "" }: { lines: ReactNode[]; as?: "h1" | "h2"; className?: string }) {
   const Tag = as;

@@ -1,4 +1,4 @@
--- GlowbyDallah store: products, settings, orders, and who may manage them.
+-- Petalune store: products, settings, orders, and who may manage them.
 create schema if not exists private;
 revoke all on schema private from public, anon;
 grant usage on schema private to authenticated;

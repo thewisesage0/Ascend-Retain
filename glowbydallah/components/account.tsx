@@ -17,7 +17,7 @@ type Api = {
 const Ctx = createContext<Api>(null!);
 export const useAccount = () => useContext(Ctx);
 
-const KEY = "glow-auth";
+const KEY = "petalune-auth";
 let client: Promise<Db> | undefined;
 /** The login code is only downloaded when it is needed, so guests get a faster page. */
 const connect = () =>
@@ -54,7 +54,7 @@ export function Account({ children }: { children: ReactNode }) {
   const signOut = async () => {
     await db?.auth.signOut({ scope: "local" });
     // The bag is safe in the account. Clearing it here protects people on shared phones.
-    for (const k of ["glow-bag", "glow-bag-owner", "glow-bag-dirty"]) localStorage.removeItem(k);
+    for (const k of ["petalune-bag", "petalune-bag-owner", "petalune-bag-dirty"]) localStorage.removeItem(k);
     location.reload();
   };
   return <Ctx value={{ user, profile, db, load, saveProfile, signOut }}>{children}</Ctx>;

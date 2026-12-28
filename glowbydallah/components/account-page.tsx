@@ -3,7 +3,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { money } from "@/lib/products";
 import { useAccount } from "./account";
 import { useBag } from "./bag";
-import { Drop } from "./bits";
+import { Mark } from "./bits";
 import { SignIn } from "./sign-in";
 
 type Order = { reference: string; created_at: string; status: string; demo: boolean; channel: string; items: { id: string; name: string; quantity: number }[]; delivery: number; total: number; address: string | null };
@@ -19,7 +19,7 @@ export function AccountPage() {
     <main className="min-h-svh bg-[radial-gradient(60%_40%_at_80%_0%,#ffb0c8,transparent),linear-gradient(165deg,#fff4f7,#ffd3e0)] px-4 py-5 md:px-8">
       <div className="mx-auto max-w-[1040px]">
         <header className="flex items-center justify-between gap-3">
-          <a href="/" className="display flex min-h-12 items-center gap-2 !font-normal"><Drop className="size-4 text-hot" />glowbydallah</a>
+          <a href="/" className="display flex min-h-12 items-center gap-2 !font-normal"><Mark className="size-5 text-hot" />petalune</a>
           <button onClick={open} className="glass flex min-h-12 items-center gap-2.5 rounded-full pl-5 pr-2 font-medium" aria-label={`Open bag, ${count} items`}>Bag <span className="grid h-8 min-w-8 place-items-center rounded-full bg-ink px-2 text-sm text-white tabular-nums">{count}</span></button>
         </header>
         {user === undefined ? <p className="py-24 text-center">Loading…</p> : !user ? (
@@ -63,7 +63,7 @@ function Orders() {
                   <p className="mt-1">{o.items.map((l) => `${l.quantity} × ${l.name}`).join(", ")}</p>
                   {o.channel === "ai-chat" && <p className="mt-1 text-sm text-soft">Ordered in an AI chat</p>}
                   {!o.demo && at >= 0 && <div aria-hidden className="mt-4 flex gap-1.5">{STEPS.map((s, i) => <i key={s} className={`h-1.5 flex-1 rounded-full ${i <= at ? "bg-hot" : "bg-petal"}`} />)}</div>}
-                  <p className="mt-2 text-sm font-medium">{o.demo ? "Test order. Nothing will be shipped." : LABEL[o.status]}</p>
+                  <p className="mt-2 text-sm font-medium">{o.demo ? "Demo order. Nothing will be shipped." : LABEL[o.status]}</p>
                   {o.address && <p className="mt-1 text-sm text-soft">To {o.address}</p>}
                   <p className="mt-1 break-all text-xs text-soft">{o.reference}</p>
                 </li>
