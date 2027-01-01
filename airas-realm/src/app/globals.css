@@ -1,3 +1,4 @@
+@import '@fontsource-variable/zalando-sans-expanded/wght.css';
 @import '@fontsource-variable/playfair/opsz.css';
 @import '@fontsource-variable/playfair/opsz-italic.css';
 @import '@fontsource-variable/zalando-sans/wght.css';
@@ -15,6 +16,7 @@
   --g: max(clamp(16px, 3vw, 44px), env(safe-area-inset-left, 0px));
   --max: 1240px;
   --display: "Playfair Variable", "Playfair Display", Georgia, "Times New Roman", serif;
+  --wide: "Zalando Sans Expanded Variable", "Zalando Sans Variable", system-ui, sans-serif; /* the hero only */
   --ui: "Zalando Sans Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
   --serif: "Newsreader Variable", Georgia, "Times New Roman", serif;
   --hand: "Caveat Variable", "Segoe Script", cursive;
@@ -149,18 +151,16 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 15px; }
 
 /* ---------- Site header ---------- */
 .site-head { z-index: 40; width: 100%; color: var(--ink); transition: color .6s, background .4s, box-shadow .4s; }
-.site-head.is-home { position: fixed; inset: 0 0 auto; }
-body:has(.opening):not([data-room=light], [data-room=page]) .site-head.is-home { color: #fff; }
-body:has(.opening):not([data-room=light], [data-room=page]) .site-head.is-home .brand span { visibility: hidden; }
+.site-head.is-home { position: absolute; inset: 0 0 auto; }
+.dive .site-head.is-home { color: #fff; }
 .site-head .btn.ghost { color: inherit; box-shadow: inset 0 0 0 1px currentColor; }
 .site-head .btn.ghost:hover { background: #7f6fa533; }
-body[data-room=page] .site-head.is-home { background: #ffffffe6; -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); box-shadow: 0 1px 0 var(--line-2); }
 .site-head:not(.is-home) { position: sticky; top: 0; background: #ffffffd9; -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); box-shadow: 0 1px 0 var(--line-2); }
 .site-head .in { display: flex; align-items: center; justify-content: space-between; gap: 20px; min-height: 66px; padding: max(8px, env(safe-area-inset-top, 0px)) var(--g) 0; max-width: calc(var(--max) + var(--g) * 2); margin-inline: auto; }
 .site-head .brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font: 400 21px/1 var(--display); white-space: nowrap; }
 .site-head .brand svg { color: currentColor; }
 .site-head .brand span { display: none; }
-@media (min-width: 560px) { .site-head .brand span { display: inline; } }
+@media (min-width: 560px) { .site-head:not(.is-home) .brand span { display: inline; } }
 .site-head nav { display: none; gap: clamp(18px, 2.2vw, 34px); font-weight: 500; }
 .site-head nav a { position: relative; display: inline-flex; align-items: center; min-height: 44px; background: linear-gradient(currentColor, currentColor) right calc(100% - 9px) / 0 1.5px no-repeat; transition: background-size .5s var(--out); }
 .site-head nav a:hover, .site-head nav a[aria-current=page] { background-size: 100% 1.5px; background-position: left calc(100% - 9px); }

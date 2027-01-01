@@ -13,6 +13,7 @@ import type { BookCard } from '@/lib/types';
 
 export const revalidate = 0;
 
+const thumb = (u: string) => (u.startsWith('/covers/') && u.endsWith('.webp') && !u.endsWith('-s.webp') ? u.replace('.webp', '-s.webp') : u);
 const callTo = (b: BookCard) => (b.status === 'preorder' ? 'Pre-order this book' : b.access === 'free' ? 'Start reading' : 'Open this book');
 const PREFACE = 'This is where the stories live. Read them here. Meet the people in them, walk their maps, and stay up far too late.';
 
@@ -20,7 +21,7 @@ export default async function Home() {
   const [s, books, cast, plans, maps, shelf, viewer, h] = await Promise.all([getSettings(), getBooks(), getCharacters(), getPlans(), getMaps(), getShelf(), getViewer(), headers()]);
   const cur = preferredCurrency(h.get('x-vercel-ip-country'), s.default_currency);
   const pool = [...books].sort((a, b) => Number(b.featured) - Number(a.featured));
-  const heroBooks: HeroBook[] = pool.filter((b) => b.cover_url).slice(0, 5).map((b) => ({ slug: b.slug, name: b.title, kind: b.genre ?? 'A novel', line: b.tagline ?? '', cover: b.cover_url!, cta: callTo(b) }));
+  const heroBooks: HeroBook[] = pool.filter((b) => b.cover_url).slice(0, 6).map((b) => ({ slug: b.slug, name: b.title, kind: b.genre ?? 'Novel', cover: b.cover_url!, thumb: thumb(b.cover_url!), spine: b.spine_color, crop: b.spine_crop }));
   const people = cast.filter((c) => isRevealed(shelf.progress, c.reveal_book_id, c.reveal_chapter, viewer.isAuthor)).slice(0, 7);
   const plan = plans[0], planCur = plan ? chooseCurrency(plan, cur) : null;
   const rooms = [
