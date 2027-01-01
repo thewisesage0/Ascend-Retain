@@ -1,18 +1,17 @@
 /* Aira's Realm hero.
    A white space, a world made of ink, and real books in orbit around it.
    One number, `spin.x`, says which book is in front. Dragging, tapping and autoplay all just move that number. */
-import * as T from './three.module.min.js';
+import * as T from 'three';
 
-/* ---------- The books. `title` marks the lettering on the cover, reused on the spine: [x, y, width, height] as fractions. ---------- */
-const BOOKS = [
-  { file: 'beg-me-billionaire', name: 'Beg Me, Billionaire', kind: 'Billionaire romance', ratio: .75, spine: '#070506', title: [.05, .745, .915, .215] },
-  { file: 'white-serpent', name: 'Whispers of the White Serpent', kind: 'Fantasy', ratio: .75, spine: '#2f66ad', title: null },
-  { file: 'ruin-me-captain', name: 'Ruin Me, Captain', kind: 'Pirate romance', ratio: .75, spine: '#070506', title: [.04, .69, .925, .265] },
-  { file: 'mine-until-sunrise', name: 'Mine Until Sunrise', kind: 'Island romance', ratio: .6665, spine: '#070506', title: [.05, .655, .905, .285] }
-];
-const N = BOOKS.length, BY = 'Nameless', STAY = 6.5;
-
-const $ = id => document.getElementById(id), hero = $('hero'), stage = $('stage'), near = $('near'), rail = $('rail');
+/* The book list comes from the site: { slug, name, kind, cover, thumb, spine, crop } for each. `crop` marks the lettering on the cover, reused on the spine: [x, y, width, height] as fractions. */
+export function mountHero(root, opts) {
+const BOOKS = opts.books.map(b => ({ ...b, title: b.crop || null, spine: b.spine || '#070506', ratio: 0 }));
+const N = BOOKS.length, BY = opts.penName || '', STAY = 6.5;
+const FONT = '"Zalando Sans Expanded Variable","Zalando Sans Expanded"';
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const offs = []; let dead = false, cleanup = () => {};
+const on = (t, ev, fn, o) => { t.addEventListener(ev, fn, o); offs.push(() => t.removeEventListener(ev, fn, o)); };
+const $ = id => root.querySelector('#' + id), hero = root, stage = $('stage'), near = $('near'), rail = $('rail');
 const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), mix = (a, b, t) => a + (b - a) * t, smooth = t => { t = clamp(t); return t * t * (3 - 2 * t); };
 const wrap = (v, n) => ((v % n) + n) % n;
@@ -26,28 +25,29 @@ class Spring {
 const spin = new Spring(calm ? 0 : -3, 15, .95), dive = new Spring(0, 20, 1), yaw = new Spring(0, 22, .8), pitch = new Spring(0, 22, .9), orb = new Spring(0, 26, .52), grow = new Spring(0, 16, .8), word = new Spring(0, 5, 1), px = new Spring(0, 24, 1), py = new Spring(0, 24, 1);
 
 /* ---------- Page controls ---------- */
-rail.innerHTML = BOOKS.map((b, i) => `<button data-i="${i}" aria-pressed="false" aria-label="${b.name}"><img src="covers/${b.file}-s.webp" alt="" draggable="false"></button>`).join('')
-  + '<button class="pp" id="pp"><svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true"><circle cx="18" cy="18" r="15.9" stroke="#12052e1f"/><circle id="arc" cx="18" cy="18" r="15.9" pathLength="100"/><path id="ppi" fill="currentColor"/></svg></button>';
-let cur = -1, playing = !calm, wait = 0, diving = false, held = null, ready = false;
+rail.innerHTML = BOOKS.map((b, i) => `<button data-i="${i}" aria-pressed="false" aria-label="${esc(b.name)}"><img src="${esc(b.thumb)}" alt="" draggable="false"></button>`).join('')
+  + (N > 1 ? '<button class="pp" id="pp"><svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true"><circle cx="18" cy="18" r="15.9" stroke="#12052e1f"/><circle id="arc" cx="18" cy="18" r="15.9" pathLength="100"/><path id="ppi" fill="currentColor"/></svg></button>' : '');
+let cur = -1, playing = !calm && N > 1, wait = 0, diving = false, held = null, ready = false;
 function show(i) {
-  if (i === cur) return; const first = cur < 0; cur = i; const b = BOOKS[i], cap = document.querySelector('.cap');
+  if (i === cur) return; const first = cur < 0; cur = i; const b = BOOKS[i], cap = root.querySelector('.cap'), fi = $('flatimg');
   rail.querySelectorAll('[data-i]').forEach((e, k) => e.setAttribute('aria-pressed', k === i));
-  const put = () => { $('bt').textContent = $('nt').textContent = b.name; $('bg').textContent = $('ng').textContent = `${b.kind} by\u00a0${BY}`; cap.classList.remove('off'); };
+  const put = () => { $('bt').textContent = $('nt').textContent = b.name; $('bg').textContent = $('ng').textContent = BY ? `${b.kind || 'Novel'} by\u00a0${BY}` : (b.kind || ''); $('bt').href = $('open').href = '/books/' + b.slug; if (fi) { fi.src = b.cover; fi.alt = b.name; } cap.classList.remove('off'); };
   if (first || calm) put(); else { cap.classList.add('off'); setTimeout(put, 240); }
 }
-function play(v) { playing = v; wait = 0; $('pp').setAttribute('aria-label', v ? 'Pause' : 'Play'); $('ppi').setAttribute('d', v ? 'M13.5 12h3v12h-3zM19.5 12h3v12h-3z' : 'M14.5 11.5 25 18l-10.5 6.5z'); $('arc').style.strokeDashoffset = 100; }
+function play(v) { if (N < 2) v = false; playing = v; if (!$('pp')) return; wait = 0; $('pp').setAttribute('aria-label', v ? 'Pause' : 'Play'); $('ppi').setAttribute('d', v ? 'M13.5 12h3v12h-3zM19.5 12h3v12h-3z' : 'M14.5 11.5 25 18l-10.5 6.5z'); $('arc').style.strokeDashoffset = 100; }
 function to(n) { spin.to = n; wait = 0; show(wrap(n, N)); wake(); }
 function pick(i) { let d = wrap(i - spin.to, N); if (d > N / 2) d -= N; to(spin.to + d); }
 function look(v) {
   if (v === diving || (v && !ready)) return; diving = v; dive.to = +v; hero.classList.toggle('dive', v); near.hidden = !v;
-  if (v) { play(false); spin.to = Math.round(spin.to); yaw.x = 0; yaw.to = calm ? 0 : PI * 2; } else { yaw.to = Math.round(yaw.x / PI / 2) * PI * 2; pitch.to = 0; }
+  document.body.classList.toggle('dive', v); if (v) { play(false); spin.to = Math.round(spin.to); yaw.x = 0; yaw.to = calm ? 0 : PI * 2; } else { yaw.to = Math.round(yaw.x / PI / 2) * PI * 2; pitch.to = 0; }
   (v ? $('shut') : $('look')).focus({ preventScroll: true }); wake();
 }
 let wake = () => {};
 show(0); play(playing);
 rail.onclick = e => { const b = e.target.closest('button'); if (b) b.id === 'pp' ? play(!playing) : (play(false), pick(+b.dataset.i)); };
+let seen = true;
 $('look').onclick = () => look(true); $('shut').onclick = () => look(false);
-addEventListener('keydown', e => { if (e.metaKey || e.ctrlKey || e.altKey) return; const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (e.key === 'Escape') look(false); else if (d && diving) { yaw.to += d * .6; wake(); } else if (d) { play(false); to(spin.to + d); } });
+on(window, 'keydown', e => { if (!seen || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName) || e.target?.isContentEditable) return; if (e.metaKey || e.ctrlKey || e.altKey) return; const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (e.key === 'Escape') look(false); else if (d && diving) { yaw.to += d * .6; wake(); } else if (d) { play(false); to(spin.to + d); } });
 
 /* ---------- Stage ---------- */
 let gl;
@@ -124,15 +124,18 @@ function spineArt(b, img) {
   y.drawImage(img, fx * img.width, fy * img.height, sw, sh, 0, 0, k.width, k.height); y.globalCompositeOperation = 'destination-in';
   for (const [ax, ay, n] of [[1, 0, k.width], [0, 1, k.height]]) { const g = y.createLinearGradient(0, 0, ax * n, ay * n), e = ax ? .05 : .1; g.addColorStop(0, '#0000'); g.addColorStop(e, '#000'); g.addColorStop(1 - e, '#000'); g.addColorStop(1, '#0000'); y.fillStyle = g; y.fillRect(0, 0, k.width, k.height); }
   x.save(); x.translate(w / 2, h * .44); x.rotate(PI / 2); x.drawImage(k, -k.width / 2, -k.height / 2); x.restore(); }
-  else { x.save(); x.translate(w / 2, h * .43); x.rotate(PI / 2); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.letterSpacing = '-1px'; x.font = '500 56px "Zalando Sans Expanded"'; const m = b.name.toUpperCase().split(' THE '); x.fillText(m[0] + ' THE', 0, -34); x.fillText(m[1], 0, 38); x.restore(); }
-  x.fillStyle = '#fff'; x.textBaseline = 'middle'; x.save(); x.translate(w / 2, h * .83); x.rotate(PI / 2); x.textAlign = 'center'; x.letterSpacing = '9px'; x.font = '500 42px "Zalando Sans Expanded"'; x.fillText(BY.toUpperCase(), 0, 2); x.restore();
+  else { x.save(); x.translate(w / 2, h * .43); x.rotate(PI / 2); x.fillStyle = '#fff'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.letterSpacing = '-1px'; x.font = `500 56px ${FONT}`;
+  const lines = twoLines(b.name.toUpperCase()), widest = Math.max(...lines.map(l => x.measureText(l).width)), fit = Math.min(1, h * .6 / widest); x.scale(fit, fit);
+  lines.forEach((l, k) => x.fillText(l, 0, lines.length > 1 ? (k ? 38 : -34) : 2)); x.restore(); }
+  x.fillStyle = '#fff'; x.textBaseline = 'middle'; x.save(); x.translate(w / 2, h * .83); x.rotate(PI / 2); x.textAlign = 'center'; x.letterSpacing = '9px'; x.font = `500 42px ${FONT}`; if (BY) x.fillText(BY.toUpperCase().slice(0, 18), 0, 2); x.restore();
   mark(x, w / 2, h * .07, 34); return tex(c);
 }
+function twoLines(t) { const w = t.split(/\s+/); if (w.length < 2) return [t]; let best = 1, gap = 1e9; for (let i = 1; i < w.length; i++) { const d = Math.abs(w.slice(0, i).join(' ').length - w.slice(i).join(' ').length); if (d < gap) { gap = d; best = i; } } return [w.slice(0, best).join(' '), w.slice(best).join(' ')]; }
 function mark(x, a, b, r) { x.save(); x.translate(a, b); x.fillStyle = x.strokeStyle = '#fff'; x.beginPath(); x.arc(0, 0, r * .55, 0, 7); x.fill(); x.rotate(-.38); x.lineWidth = r * .08; x.beginPath(); x.ellipse(0, 0, r, r * .3, 0, 0, 7); x.stroke(); x.restore(); }
 function backArt(b, img) {
   const w = 600, h = Math.round(w / b.ratio), [c, x] = canvas(w, h), [s, y] = canvas(24, 32); y.translate(24, 0); y.scale(-1, 1); y.drawImage(img, 0, 0, img.width, img.height * .66, 0, 0, 24, 32);
   x.imageSmoothingQuality = 'high'; x.drawImage(s, 0, 0, w, h); x.globalAlpha = .62; x.fillStyle = b.spine; x.fillRect(0, 0, w, h); x.globalAlpha = 1;
-  mark(x, w / 2, h * .4, 58); x.fillStyle = '#fff'; x.textAlign = 'center'; x.letterSpacing = '4px'; x.font = '400 34px "Zalando Sans Expanded"'; x.fillText('AIRA’S REALM', w / 2, h * .53); return tex(c);
+  mark(x, w / 2, h * .4, 58); x.fillStyle = '#fff'; x.textAlign = 'center'; x.letterSpacing = '4px'; x.font = `400 34px ${FONT}`; x.fillText(`${opts.titleA} ${opts.titleB}`, w / 2, h * .53); return tex(c);
 }
 function makeBook(b, img) {
   const w = H * b.ratio, g = new T.Group(), add = (geo, m, x = 0, y = 0, z = 0) => { const o = new T.Mesh(geo, m); o.position.set(x, y, z); g.add(o); return o; };
@@ -152,10 +155,10 @@ const drops = [[.55, .062, 1.02], [1.35, .03, .97], [2.6, .046, 1.06], [3.9, .02
 let vw, vh, L = {}, K, books = [];
 function layout() {
   vw = hero.clientWidth; vh = hero.clientHeight; if (!vw) return;
-  const foot = document.querySelector('.foot').offsetTop, stacked = vw / vh < 1.05, gut = parseFloat(getComputedStyle(document.querySelector('.foot')).paddingLeft), y0 = 66, zone = foot - y0;
-  const [c, x] = canvas(Math.round(vw * dpr), Math.round(vh * dpr)), font = s => { x.font = `300 ${s}px "Zalando Sans Expanded",sans-serif`; x.letterSpacing = -s * .035 + 'px'; };
+  const foot = root.querySelector('.foot').offsetTop, stacked = vw / vh < 1.05, gut = parseFloat(getComputedStyle(root.querySelector('.foot')).paddingLeft), y0 = 66, zone = foot - y0;
+  const [c, x] = canvas(Math.round(vw * dpr), Math.round(vh * dpr)), font = s => { x.font = `300 ${s}px ${FONT},sans-serif`; x.letterSpacing = -s * .035 + 'px'; };
   x.scale(dpr, dpr); x.fillStyle = '#000'; x.fillRect(0, 0, vw, vh); x.fillStyle = '#fff'; x.textBaseline = 'alphabetic';
-  const A = 'AIRA’S', B = 'REALM', size = (s, w) => { font(100); const m = x.measureText(s); return w / (m.actualBoundingBoxLeft + m.actualBoundingBoxRight) * 100; }, CAP = .715;
+  const A = opts.titleA, B = opts.titleB, size = (s, w) => { font(100); const m = x.measureText(s); return w / (m.actualBoundingBoxLeft + m.actualBoundingBoxRight) * 100; }, CAP = .715;
   const put = (s, f, left, base) => { font(f); x.fillText(s, left + x.measureText(s).actualBoundingBoxLeft, base); };
   if (stacked) {
     const w = Math.min(vw - gut * 2, 900), f1 = Math.min(size(A, w), zone * .19 / CAP), f2 = Math.min(size(B, w), zone * .19 / CAP), f = Math.min(f1, f2), cap = f * CAP;
@@ -178,7 +181,7 @@ let cap0 = 0;
 const at = z => K / (D - z), place = (o, x, y, z) => o.position.set((x - vw / 2) / at(z), (vh / 2 - y) / at(z), z);
 
 /* ---------- One frame ---------- */
-let raf = 0, last = 0, clock = 0, seen = true, slow = 0, frames = 0, born = 0;
+let raf = 0, last = 0, clock = 0, slow = 0, frames = 0, born = 0;
 function pose() {
   const d = smooth(dive.x), dv = dive.x, idle = calm ? 0 : 1, sp = spin.v;
   const dx = L.stacked ? vw / 2 : vw * .69, zone2 = L.stacked ? near.offsetTop || vh * .66 : vh, dy = L.stacked ? 60 + (zone2 - 60) / 2 : vh / 2, dh = L.stacked ? Math.min(zone2 - 104, vw * .86 / .75) : Math.min(vh * .76, vw * .5);
@@ -200,7 +203,7 @@ function pose() {
   U.sh.value.set(L.cx, vh - (L.cy + L.front / 2 + (L.stacked ? 4 : 14)), L.front * .5 * grow.x + .01, L.stacked ? 14 : 20);
 }
 function frame(now) {
-  raf = 0; const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; clock += dt;
+  raf = 0; if (dead) return; const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; clock += dt;
   if (ready) {
     born += dt; orb.to = 1; if (born > .35 || calm) { grow.to = 1; word.to = 1; } if ((born > .35 || calm) && !hero.classList.contains('up')) hero.classList.add('up');
     if (!held) spin.step(dt); for (const s of [dive, orb, grow, word, px, py]) s.step(dt); if (!held || !diving) { yaw.step(dt); pitch.step(dt); }
@@ -211,14 +214,14 @@ function frame(now) {
   if (ready && born > 4 && ++frames > 20) { slow = mix(slow || .016, dt, .05); if (slow > .024 && dpr > 1.3) { dpr = Math.max(1.3, dpr - .35); slow = 0; frames = -30; layout(); } }
   if (!calm) wake();
 }
-wake = () => { if (!raf && seen && !document.hidden && vw) raf = requestAnimationFrame(frame); };
-document.addEventListener('visibilitychange', () => { last = performance.now(); wake(); });
-new IntersectionObserver(e => { seen = e[0].isIntersecting; last = performance.now(); wake(); }).observe(hero);
+wake = () => { if (!dead && !raf && seen && !document.hidden && vw) raf = requestAnimationFrame(frame); };
+on(document, 'visibilitychange', () => { last = performance.now(); wake(); });
+const io = new IntersectionObserver(e => { seen = e[0].isIntersecting; last = performance.now(); wake(); }); io.observe(hero);
 
 /* ---------- Touch: the orbit follows the finger, then glides to the nearest book ---------- */
 const ray = new T.Raycaster(), hit = e => { ray.setFromCamera(new T.Vector2(e.clientX / vw * 2 - 1, 1 - (e.clientY - stage.getBoundingClientRect().top) / vh * 2), cam); const h = ray.intersectObjects(books.filter(b => b.g.visible && b.g.position.z > -.5).map(b => b.g))[0]; return h ? books.findIndex(b => b.g === h.object.parent) : -1; };
 stage.addEventListener('pointerdown', e => { if (!ready || e.button) return; held = { x: e.clientX, y: e.clientY, lx: e.clientX, ly: e.clientY, t: performance.now(), v: 0, w: 0, go: false }; });
-addEventListener('pointermove', e => {
+on(window, 'pointermove', e => {
   if (e.pointerType === 'mouse') { px.to = e.clientX / vw * 2 - 1; py.to = e.clientY / vh * 2 - 1; } if (!held) return;
   const n = performance.now(), dt = Math.max(1, n - held.t) / 1000, dx = e.clientX - held.lx, dy = e.clientY - held.ly; held.lx = e.clientX; held.ly = e.clientY; held.t = n;
   if (!held.go) { if (Math.abs(e.clientX - held.x) < 7) return; held.go = true; stage.classList.add('held'); try { stage.setPointerCapture(e.pointerId); } catch (_) {} if (!diving) play(false); }
@@ -228,16 +231,21 @@ addEventListener('pointermove', e => {
 const drop = e => { if (!held) return; const h = held; held = null; stage.classList.remove('held'); const stale = performance.now() - h.t > 90;
   if (h.go) { if (diving) { yaw.v = stale ? 0 : h.w; yaw.to = yaw.x + (stale ? 0 : h.w * .35); pitch.to = 0; } else { spin.v = stale ? 0 : clamp(h.v, -7, 7); const start = Math.round(spin.x + spin.v * .22); to(start); } }
   else if (e.type === 'pointerup' && !diving) { const i = hit(e); if (i === cur) look(true); else if (i >= 0) { play(false); pick(i); } } wake(); };
-addEventListener('pointerup', drop); addEventListener('pointercancel', drop);
+on(window, 'pointerup', drop); on(window, 'pointercancel', drop);
 stage.addEventListener('webglcontextlost', e => { e.preventDefault(); seen = false; }); stage.addEventListener('webglcontextrestored', () => { seen = true; wake(); });
 
 /* ---------- Load everything, then let the drop of ink open ---------- */
-const load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => i.decode().then(() => ok(i), () => ok(i)); i.onerror = no; i.src = src; });
-const fonts = Promise.race([Promise.all([document.fonts.load('300 40px "Zalando Sans Expanded"', 'A'), document.fonts.load('500 40px "Zalando Sans Expanded"', 'A'), document.fonts.load('400 40px "Zalando Sans Expanded"', 'A')]), new Promise(r => setTimeout(r, 3000))]).catch(() => {});
-layout(); new ResizeObserver(layout).observe(hero);
-Promise.all([fonts, ...BOOKS.map(b => load(`covers/${b.file}.webp`))]).then(async ([, ...imgs]) => {
-  layout(); for (let i = 0; i < N; i++) { books.push(makeBook(BOOKS[i], imgs[i])); await new Promise(r => setTimeout(r)); }
+const placeholder = b => { const [c, x] = canvas(600, 800), g = x.createLinearGradient(0, 0, 600, 800); g.addColorStop(0, '#12052e'); g.addColorStop(1, '#5a17ff'); x.fillStyle = g; x.fillRect(0, 0, 600, 800); x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = `300 52px ${FONT}`; twoLines(b.name.toUpperCase()).forEach((l, k) => x.fillText(l, 300, 380 + k * 64)); return c; };
+const load = b => new Promise(ok => { const i = new Image(); try { if (new URL(b.cover, location.href).origin !== location.origin) i.crossOrigin = 'anonymous'; } catch (_) {} i.onload = () => i.decode().then(() => ok(i), () => ok(i)); i.onerror = () => ok(placeholder(b)); i.src = b.cover; });
+const fonts = Promise.race([Promise.all([300, 400, 500].map(w => document.fonts.load(`${w} 40px "Zalando Sans Expanded Variable"`, 'A'))), new Promise(r => setTimeout(r, 3000))]).catch(() => {});
+layout(); const ro = new ResizeObserver(layout); ro.observe(hero);
+Promise.all([fonts, ...BOOKS.map(load)]).then(async ([, ...imgs]) => {
+  if (dead) return; layout(); for (let i = 0; i < N; i++) { BOOKS[i].ratio = clamp(imgs[i].width / imgs[i].height, .5, .95); books.push(makeBook(BOOKS[i], imgs[i])); await new Promise(r => setTimeout(r)); if (dead) return; }
   scene.traverse(o => [].concat(o.material || []).forEach(m => { for (const k of ['map', 'emissiveMap', 'bumpMap']) if (m[k]) gl.initTexture(m[k]); }));
-  await gl.compileAsync(scene, cam); ready = true; spin.to = 0; last = performance.now(); wake();
+  await gl.compileAsync(scene, cam); if (dead) return; ready = true; spin.to = 0; last = performance.now(); wake();
 }).catch(e => { console.error(e); hero.classList.add('flat', 'up'); });
+cleanup = () => { cancelAnimationFrame(raf); io.disconnect(); ro.disconnect(); scene.traverse(o => { o.geometry?.dispose(); [].concat(o.material || []).forEach(m => { for (const k in m) if (m[k]?.isTexture) m[k].dispose(); m.dispose?.(); }); }); env.dispose?.(); gl.dispose(); gl.forceContextLoss?.(); };
+}
+else $('flatimg')?.setAttribute('src', BOOKS[0]?.cover || '');
+return () => { dead = true; offs.forEach(f => f()); cleanup(); document.body.classList.remove('dive'); };
 }

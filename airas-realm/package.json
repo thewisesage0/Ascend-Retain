@@ -1,0 +1,41 @@
+{
+  "name": "airas-realm",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Aira's Realm: an author website with a bookshop, reader, cast, atlas, vault, salon and a writing desk.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/unit/*.test.ts",
+    "test:db": "bash tests/db/run.sh"
+  },
+  "engines": {
+    "node": ">=20.9"
+  },
+  "dependencies": {
+    "@fontsource-variable/caveat": "6.0.3",
+    "@fontsource-variable/newsreader": "6.0.3",
+    "@fontsource-variable/zalando-sans": "6.0.2",
+    "@fontsource-variable/zalando-sans-expanded": "6.0.2",
+    "@fontsource/courier-prime": "6.0.2",
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.121.0",
+    "mammoth": "1.13.1",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-markdown": "10.1.0",
+    "remark-gfm": "4.0.1",
+    "server-only": "0.0.1",
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@types/three": "0.170.0",
+    "typescript": "5.9.3"
+  }
+}
