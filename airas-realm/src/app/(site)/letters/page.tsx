@@ -10,11 +10,11 @@ export default async function Letters() {
   return (
     <div className="wrap">
       <header className="page-head">
-        <span className="eyebrow"><b>Ch. 07</b> Letters</span>
+        <span className="eyebrow"><b>Chapter Seven</b> Letters</span>
         <h1 className="h1">A letter, when<br />there is news.</h1>
         <p className="lede">New books, new chapters, release days. Never spam. One tap to leave.</p>
       </header>
-      <div className="card band stack" style={{ maxWidth: 620 }}><SubscribeForm source="letters" dark={false} /><p className="small muted">{s.pen_name} sends these herself.</p></div>
+      <div className="card band stack" style={{ maxWidth: 620, marginInline: "auto" }}><SubscribeForm source="letters" dark={false} /><p className="small muted">{s.pen_name} sends these herself.</p></div>
       {notes.length > 0 && <section className="section"><span className="eyebrow">Recent news</span><div className="vault-list" style={{ marginTop: 16 }}>{notes.map((n) => <div key={n.id} className="vault-item" style={{ gridTemplateColumns: '1fr auto' }}><span className="stack" style={{ ['--gap' as string]: '4px' }}><span className="h3">{n.title}</span>{n.body && <span className="muted">{n.body}</span>}</span><span className="small muted">{longDate(n.created_at)}</span></div>)}</div></section>}
     </div>
   );

@@ -64,7 +64,7 @@ export default async function BookPage({ params }: Props) {
 
       <nav className="crumbs" aria-label="Breadcrumb"><Link href="/library">Library</Link>{sr && <> / <Link href={`/worlds/${sr.slug}`}>{sr.title}</Link></>} / <span aria-current="page">{b.title}</span></nav>
 
-      <div className="book-hero">
+      <div className="book-hero" style={b.cover_url ? { ['--cv' as string]: `url(${JSON.stringify(b.cover_url)})` } : undefined}>
         <div className="book-cover-col"><Cover book={b} ribbon={owned ? { label: 'Yours', tone: 'dark' } : b.status === 'preorder' ? { label: 'Pre-order', tone: 'red' } : b.access === 'free' ? { label: 'Free' } : null} priority sizes="(max-width: 860px) 70vw, 420px" /></div>
         <div className="stack" style={{ ['--gap' as string]: '20px' }}>
           <span className="eyebrow">{b.genre && <b>{b.genre}</b>}{sr && <span>{sr.title}{b.series_order ? ` · Book ${b.series_order}` : ''}</span>}{b.mature && <span className="chip solid">18+</span>}</span>
@@ -125,7 +125,7 @@ export default async function BookPage({ params }: Props) {
           <ol className="toc">
             {chapters.map((c) => {
               const ok = unlocked(c.number, c.early_access_until), early = c.early_access_until && new Date(c.early_access_until) > new Date();
-              const row = <><span className="no">{String(c.number).padStart(2, '0')}</span><span className="tt">{c.title}</span><span className="tail">{early && !ok ? 'Members first' : ok ? `${readingMinutes(c.word_count)} min` : '🔒'}</span></>;
+              const row = <><span className="no">{String(c.number).padStart(2, '0')}</span><span className="tt">{c.title}</span><span className="tail">{early && !ok ? 'Members first' : ok ? `${readingMinutes(c.word_count)} min` : 'Locked'}</span></>;
               return <li key={c.id}>{ok ? <Link href={`/read/${b.slug}/${c.number}`}>{row}</Link> : <span className="locked">{row}</span>}</li>;
             })}
           </ol>
@@ -137,7 +137,7 @@ export default async function BookPage({ params }: Props) {
           <div className="sec-head"><div className="txt"><span className="eyebrow">In this book</span><h2 className="h2">Meet the people.</h2></div></div>
           <div className="cast-strip">{inBook.map((c) => (
             <Link key={c.id} href={`/cast/${c.slug}`} className="cast-chip" style={{ ['--a' as string]: c.accent_color || '#5a17ff' }}>
-              <span className="pic">{c.image_url ? <Img src={c.image_url} alt={c.name} sizes="150px" /> : <b>{c.name.slice(0, 1)}</b>}</span><span className="nm">{c.name}</span><span className="rl">{c.role ?? ''}</span>
+              <span className="pic">{c.image_url ? <Img src={c.image_url} alt={c.name} sizes="150px" /> : <b>{c.name.replace(/^(the|a|an) /i, '').slice(0, 1)}</b>}</span><span className="nm">{c.name}</span><span className="rl">{c.role ?? ''}</span>
             </Link>))}</div>
         </section>
       )}

@@ -14,7 +14,7 @@ export default async function Vault({ searchParams }: { searchParams: Promise<{ 
   return (
     <div className="wrap">
       <header className="page-head">
-        <span className="eyebrow"><b>Ch. 04</b> The vault</span>
+        <span className="eyebrow"><b>Chapter Four</b> The vault</span>
         <h1 className="h1">The drawer she<br />keeps locked.</h1>
         <p className="lede">Bonus chapters, deleted scenes, short stories and early looks. Some are free. Some are for the inner circle.</p>
         <div className="tabs"><Link className="tab" href="/vault" aria-current={!k}>All</Link>{Object.entries(VAULT_LABEL).map(([id, l]) => <Link key={id} className="tab" href={`/vault?k=${id}`} aria-current={k === id}>{l}</Link>)}</div>
@@ -31,7 +31,7 @@ export default async function Vault({ searchParams }: { searchParams: Promise<{ 
                   <span className="h3">{i.title}</span>
                   {i.summary && <span className="muted small">{excerpt(i.summary, 140)}</span>}
                 </span>
-                <span className="meta">{locked ? <span className="chip warn">🔒 Members</span> : <span className="chip ok">{i.access === 'members' ? 'Yours' : 'Free'}</span>}<span className="small muted">{longDate(i.release_at)}{i.word_count > 0 && ` · ${readingMinutes(i.word_count)} min`}</span></span>
+                <span className="meta">{locked ? <span className="chip warn">Members</span> : <span className="chip ok">{i.access === 'members' ? 'Yours' : 'Free'}</span>}<span className="small muted">{longDate(i.release_at)}{i.word_count > 0 && ` · ${readingMinutes(i.word_count)} min`}</span></span>
               </Link>
             );
           })}

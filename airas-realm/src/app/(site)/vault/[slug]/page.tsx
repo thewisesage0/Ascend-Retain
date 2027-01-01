@@ -35,7 +35,7 @@ export default async function VaultItem({ params }: Props) {
         <article className="prose serif-read dropcap" style={{ marginTop: 40 }}><Markdown>{body}</Markdown><div className="ornament">✦ ✦ ✦</div></article>
       ) : (
         <div className="card center stack" style={{ marginTop: 40, ['--gap' as string]: '14px' }}>
-          <span className="eyebrow" style={{ justifyContent: 'center' }}><b>🔒</b> Locked</span>
+          <span className="eyebrow" style={{ justifyContent: 'center' }}>Locked</span>
           <p className="lede" style={{ marginInline: 'auto' }}>{it.access === 'members' ? 'This one is for the inner circle.' : 'Please sign in to read this.'}</p>
           <div className="row" style={{ justifyContent: 'center' }}>
             {!v.user ? <Link className="btn" href={`/login?next=${encodeURIComponent(back)}`}>Sign in</Link> : s.membership_enabled && !shelf.member ? <Link className="btn" href="/membership">Join the inner circle</Link> : null}

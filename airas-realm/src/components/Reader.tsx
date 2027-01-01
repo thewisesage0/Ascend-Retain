@@ -75,7 +75,7 @@ export default function Reader(p: Props & { children: React.ReactNode }) {
       )}
       {panel === 'toc' && (
         <div className="r-panel toc-panel" role="dialog" aria-label="Chapters">
-          <ol>{p.toc.map((c) => <li key={c.n}>{c.ok ? <Link href={`/read/${p.slug}/${c.n}`} aria-current={c.n === p.number}>{c.n}. {c.title}</Link> : <span className="lk">{c.n}. {c.title} 🔒</span>}</li>)}</ol>
+          <ol>{p.toc.map((c) => <li key={c.n}>{c.ok ? <Link href={`/read/${p.slug}/${c.n}`} aria-current={c.n === p.number}>{c.n}. {c.title}</Link> : <span className="lk">{c.n}. {c.title} Locked</span>}</li>)}</ol>
         </div>
       )}
 

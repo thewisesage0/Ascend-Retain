@@ -46,7 +46,7 @@ export default async function Chapter({ params }: Props) {
       <div className="r-lock">
         {b.mature && s.age_gate && <AgeGate />}
         <div className="card stack center" style={{ ['--gap' as string]: '16px', maxWidth: 520 }}>
-          <span className="eyebrow" style={{ justifyContent: 'center' }}><b>🔒</b> Chapter {n}</span>
+          <span className="eyebrow" style={{ justifyContent: 'center' }}>Chapter {n}</span>
           <h1 className="h2" style={{ fontSize: 32 }}>{ch.title}</h1>
           {why === 'soon' && <p className="lede" style={{ marginInline: 'auto' }}>This book is not out yet. Pre-order it and it opens on release day.</p>}
           {why === 'early' && <p className="lede" style={{ marginInline: 'auto' }}>Members read this chapter first. It opens for everyone on {new Date(ch.early_access_until!).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}.</p>}

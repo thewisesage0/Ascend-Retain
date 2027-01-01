@@ -81,7 +81,7 @@ export default async function World({ params }: Props) {
           <FamilyTree people={people} edges={edges} />
           <div className="cast-strip" style={{ marginTop: 24 }}>{people.map((c) => (
             <Link key={c.id} href={`/cast/${c.slug}`} className="cast-chip" style={{ ['--a' as string]: c.accent_color || '#5a17ff' }}>
-              <span className="pic">{c.image_url ? <Img src={c.image_url} alt={c.name} sizes="150px" /> : <b>{c.name.slice(0, 1)}</b>}</span><span className="nm">{c.name}</span><span className="rl">{c.role ?? ''}</span>
+              <span className="pic">{c.image_url ? <Img src={c.image_url} alt={c.name} sizes="150px" /> : <b>{c.name.replace(/^(the|a|an) /i, '').slice(0, 1)}</b>}</span><span className="nm">{c.name}</span><span className="rl">{c.role ?? ''}</span>
             </Link>))}</div>
         </section>
       )}

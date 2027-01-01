@@ -15,7 +15,7 @@ export default async function Cast({ searchParams }: { searchParams: Promise<{ b
   return (
     <div className="wrap">
       <header className="page-head">
-        <span className="eyebrow"><b>Ch. 02</b> The cast</span>
+        <span className="eyebrow"><b>Chapter Two</b> The cast</span>
         <h1 className="h1">Faces you will<br />not forget.</h1>
         <p className="lede">Portraits, secrets and who loves whom. Some faces stay hidden until you have read far enough. No spoilers here.</p>
         {used.length > 1 && <div className="tabs"><Link className="tab" href="/cast" aria-current={!book}>Everyone</Link>{used.map((b) => <Link key={b.id} className="tab" href={`/cast?book=${b.id}`} aria-current={book === b.id}>{b.title}</Link>)}</div>}
@@ -27,7 +27,7 @@ export default async function Cast({ searchParams }: { searchParams: Promise<{ b
             const gate = books.find((b) => b.id === c.reveal_book_id);
             return open ? (
               <Link key={c.id} href={`/cast/${c.slug}`} className="cast-card" style={{ ['--a' as string]: c.accent_color || '#5a17ff' }}>
-                <span className="portrait">{c.image_url ? <Img src={c.image_url} alt={c.name} sizes="(max-width: 700px) 46vw, 280px" /> : <b>{c.name.slice(0, 1)}</b>}</span>
+                <span className="portrait">{c.image_url ? <Img src={c.image_url} alt={c.name} sizes="(max-width: 700px) 46vw, 280px" /> : <b>{c.name.replace(/^(the|a|an) /i, '').slice(0, 1)}</b>}</span>
                 <span className="nm">{c.name}</span><span className="ep">{c.epithet || c.role}</span>
                 {c.quote && <q>{c.quote}</q>}
               </Link>

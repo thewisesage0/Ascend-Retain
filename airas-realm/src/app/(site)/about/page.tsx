@@ -16,9 +16,9 @@ export default async function About() {
   return (
     <div className="wrap">
       <JsonLd data={{ '@context': 'https://schema.org', '@type': 'Person', name: s.pen_name, url: `${siteUrl()}/about`, image: s.photo_url ?? undefined, description: s.bio ?? undefined, sameAs: Object.values(s.socials || {}).filter(Boolean) }} />
-      <header className="page-head"><span className="eyebrow"><b>Ch. 08</b> The author</span><h1 className="h1">{s.pen_name}.</h1></header>
+      <header className="page-head"><span className="eyebrow"><b>Chapter Eight</b> The author</span><h1 className="h1">{s.pen_name}.</h1></header>
       <div className="char-hero" style={{ alignItems: 'start' }}>
-        <div className="char-pic" style={{ borderRadius: 40 }}>{s.photo_url ? <Img src={s.photo_url} alt={s.pen_name} sizes="(max-width: 860px) 90vw, 460px" priority /> : <b>{s.pen_name.slice(0, 1)}</b>}</div>
+        <div className="char-pic">{s.photo_url ? <Img src={s.photo_url} alt={s.pen_name} sizes="(max-width: 860px) 90vw, 460px" priority /> : <b>{s.pen_name.replace(/^(the|a|an) /i, '').slice(0, 1)}</b>}</div>
         <div className="stack" style={{ ['--gap' as string]: '20px' }}>
           <div className="prose dropcap">{s.bio ? <Markdown>{s.bio}</Markdown> : <p>The author&rsquo;s story will be written here.</p>}</div>
           {Object.entries(s.socials || {}).filter(([, u]) => u).length > 0 && <div className="row" style={{ gap: 8 }}>{Object.entries(s.socials).filter(([, u]) => u).map(([k, u]) => <a key={k} className="chip" style={{ textTransform: 'capitalize' }} href={u} target="_blank" rel="noopener noreferrer me">{k}</a>)}</div>}

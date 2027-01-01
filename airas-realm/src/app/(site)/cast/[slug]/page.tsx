@@ -51,7 +51,7 @@ export default async function Character({ params }: Props) {
       <JsonLd data={{ '@context': 'https://schema.org', '@type': 'Thing', name: c.name, alternateName: c.epithet ?? undefined, description: excerpt(c.description, 300), image: c.image_url ?? undefined, url, subjectOf: appears.map((b) => ({ '@type': 'Book', name: b.title, url: `${siteUrl()}/books/${b.slug}` })) }} />
       <nav className="crumbs" aria-label="Breadcrumb"><Link href="/cast">Cast</Link> / <span aria-current="page">{c.name}</span></nav>
       <div className="char-hero">
-        <div className="char-pic">{c.image_url ? <Img src={c.image_url} alt={c.name} sizes="(max-width: 860px) 90vw, 460px" priority /> : <b>{c.name.slice(0, 1)}</b>}</div>
+        <div className="char-pic">{c.image_url ? <Img src={c.image_url} alt={c.name} sizes="(max-width: 860px) 90vw, 460px" priority /> : <b>{c.name.replace(/^(the|a|an) /i, '').slice(0, 1)}</b>}</div>
         <div className="stack" style={{ ['--gap' as string]: '22px' }}>
           <span className="eyebrow"><b>{c.role || 'Character'}</b>{c.epithet && <span>{c.epithet}</span>}</span>
           <h1 className="h1" style={{ fontSize: 'clamp(44px,8vw,110px)' }}>{c.name}</h1>
@@ -75,7 +75,7 @@ export default async function Character({ params }: Props) {
           <div className="sec-head"><div className="txt"><span className="eyebrow">Relationships</span><h2 className="h2">Ties that bind.</h2></div></div>
           <div className="rel-grid">{rels.map(({ r, other, label }) => (
             <Link key={r.id} href={`/cast/${other.slug}`} className="rel" style={{ ['--a' as string]: other.accent_color || '#5a17ff' }}>
-              <span className="pic">{other.image_url ? <Img src={other.image_url} alt="" sizes="64px" /> : <b>{other.name.slice(0, 1)}</b>}</span>
+              <span className="pic">{other.image_url ? <Img src={other.image_url} alt="" sizes="64px" /> : <b>{other.name.replace(/^(the|a|an) /i, '').slice(0, 1)}</b>}</span>
               <span><span className="label">{r.label || label}</span><br /><strong className="h3" style={{ fontSize: 18 }}>{other.name}</strong>{r.note && <><br /><span className="small muted">{r.note}</span></>}</span>
             </Link>))}</div>
         </section>

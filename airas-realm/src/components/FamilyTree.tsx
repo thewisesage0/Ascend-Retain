@@ -27,7 +27,7 @@ export default function FamilyTree({ people, edges }: { people: Character[]; edg
           const p = byId.get(n.id)!;
           return (
             <Link key={n.id} href={`/cast/${p.slug}`} className="t-node" style={{ left: n.col * W + W / 2, top: n.gen * H + 40, ['--a' as string]: p.accent_color || '#5a17ff' }}>
-              <span className="pic">{p.image_url ? <img src={p.image_url} alt="" /> : <b>{p.name.slice(0, 1)}</b>}</span>
+              <span className="pic">{p.image_url ? <img src={p.image_url} alt="" /> : <b>{p.name.replace(/^(the|a|an) /i, '').slice(0, 1)}</b>}</span>
               <span className="nm">{p.name}</span>
             </Link>
           );

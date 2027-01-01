@@ -45,7 +45,7 @@ export default function SiteHeader({ title, signedIn, isAuthor, name, avatar, ch
             {isAuthor && <Link className="btn small" href="/desk">Writing Desk</Link>}
             {signedIn
               ? <Link href="/bookshelf" className="avatar" aria-label="My bookshelf">{avatar ? <img src={avatar} alt="" /> : initials}</Link>
-              : <Link href="/login" className="btn small ghost" style={home ? { background: '#fff' } : undefined}>Sign in</Link>}
+              : <Link href="/login" className="btn small ghost">Sign in</Link>}
             <button className="menu-btn" aria-label="Open the contents" aria-expanded={open} onClick={() => setOpen(true)}><span /></button>
           </div>
         </div>
@@ -57,8 +57,8 @@ export default function SiteHeader({ title, signedIn, isAuthor, name, avatar, ch
             <button className="btn small light" onClick={() => setOpen(false)}>Close</button>
           </div>
           <ol>
-            {links.map((l, i) => (
-              <li key={l.href}><Link href={l.href}><small>{String(i + 1).padStart(2, '0')}</small>{l.label}<em>{l.note}</em></Link></li>
+            {links.map((l) => (
+              <li key={l.href}><Link href={l.href}>{l.label}<i className="lead" aria-hidden="true" /><em>{l.note}</em></Link></li>
             ))}
           </ol>
           <div className="bottom">

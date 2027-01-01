@@ -9,7 +9,7 @@ export default async function Salon() {
   return (
     <div className="wrap">
       <header className="page-head">
-        <span className="eyebrow"><b>Ch. 09</b> The salon</span>
+        <span className="eyebrow"><b>Chapter Nine</b> The salon</span>
         <h1 className="h1">Talk it over<br />with other readers.</h1>
         <p className="lede">A room for every book. Mark spoilers, be kind, and the author will look in.</p>
       </header>
@@ -19,7 +19,7 @@ export default async function Salon() {
             const b = books.find((x) => x.id === r.book_id), locked = r.access === 'members' && !shelf.member && !v.isAuthor || r.access === 'readers' && !(b && shelf.owned.has(b.id)) && !v.isAuthor;
             return (
               <Link key={r.id} href={`/salon/${r.slug}`} className="door">
-                <span className="eyebrow"><b>{r.access === 'public' ? 'Open to all' : r.access === 'members' ? 'Inner circle' : 'Readers of the book'}</b>{locked && <span>🔒</span>}</span>
+                <span className="eyebrow"><b>{r.access === 'public' ? 'Open to all' : r.access === 'members' ? 'Inner circle' : 'Readers of the book'}</b>{locked && <span>Locked</span>}</span>
                 <span className="h3">{r.name}</span>{r.description && <span className="muted">{r.description}</span>}
               </Link>
             );

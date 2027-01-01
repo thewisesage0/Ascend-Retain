@@ -13,7 +13,7 @@ export default async function Membership() {
   return (
     <div className="wrap">
       <header className="page-head">
-        <span className="eyebrow"><b>Ch. 06</b> The inner circle</span>
+        <span className="eyebrow"><b>Chapter Six</b> The inner circle</span>
         <h1 className="h1">Read it before<br />everyone else.</h1>
         <p className="lede">Early chapters, the whole vault and a seat in the members&rsquo; room. Cancel whenever you like.</p>
       </header>
@@ -24,11 +24,11 @@ export default async function Membership() {
           {plans.map((p) => {
             const c = chooseCurrency(p, cur), price = c ? priceIn(p, c) : null;
             return (
-              <div key={p.id} className="plan-card">
-                <span className="eyebrow"><b>{p.name}</b></span>
+              <div key={p.id} className="bookplate">
+                <p className="ex">Ex libris</p><p className="name" aria-hidden="true">your name here</p><span className="ornament" aria-hidden="true" /><h2 className="h3">{p.name}</h2>
                 <p className="plan-price">{c && price ? money(price, c) : 'Soon'}<small> / {p.interval === 'annually' ? 'year' : 'month'}</small></p>
                 {p.description && <p className="muted">{p.description}</p>}
-                <ul className="perks">{p.perks.map((x) => <li key={x}>{x}</li>)}</ul>
+                <ul>{p.perks.map((x) => <li key={x}>{x}</li>)}</ul>
                 {!v.user ? <Link className="btn" href="/login?next=/membership">Sign in to join</Link> : c ? <BuyButton kind="membership" id={p.id} currency={c} back="/membership" label="Join now" /> : null}
               </div>
             );

@@ -21,7 +21,7 @@ export default async function Library({ searchParams }: { searchParams: Promise<
   return (
     <div className="wrap">
       <header className="page-head">
-        <span className="eyebrow"><b>Ch. 01</b> The library</span>
+        <span className="eyebrow"><b>Chapter One</b> The library</span>
         <h1 className="h1">Every book, one shelf.</h1>
         <form className="lib-tools" action="/library">
           <label className="sr" htmlFor="q">Search the library</label>
