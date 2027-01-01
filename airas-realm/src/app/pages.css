@@ -100,3 +100,20 @@
 .serif-read { font: 400 20px/1.8 var(--serif); }
 .plan-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 420px)); gap: 24px; }
 .plan-price { font: 200 clamp(44px, 6vw, 72px)/1 var(--wide); letter-spacing: -.04em; } .plan-price small { font: 400 14px/1 var(--type); letter-spacing: .1em; color: var(--soft); }
+.ask { display: grid; gap: 16px; }
+.ask-log { display: grid; gap: 14px; min-height: 260px; max-height: 60svh; overflow-y: auto; padding: 4px; }
+.bubble { max-width: 88%; padding: 14px 18px; border-radius: 22px; font: 400 17px/1.6 var(--serif); white-space: pre-wrap; }
+.bubble.user { justify-self: end; background: var(--ink); color: #fff; border-bottom-right-radius: 6px; }
+.bubble.assistant { justify-self: start; background: var(--mist); border-bottom-left-radius: 6px; }
+.dots { display: flex; gap: 5px; } .dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--violet); animation: blink 1s infinite; } .dots i:nth-child(2) { animation-delay: .15s; } .dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes blink { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+.ask-form { display: flex; gap: 10px; } .ask-form input { flex: 1; }
+@media (prefers-reduced-motion: reduce) { .dots i { animation: none; } }
+.salon { display: grid; gap: 12px; }
+.salon-log { display: grid; gap: 10px; align-content: start; min-height: 340px; max-height: 60svh; overflow-y: auto; padding: 16px; border-radius: 22px; box-shadow: inset 0 0 0 1.5px var(--line); background: #fff; }
+.msg { display: grid; gap: 2px; max-width: 86%; padding: 10px 14px; border-radius: 18px; background: var(--mist); justify-self: start; }
+.msg.mine { justify-self: end; background: color-mix(in srgb, var(--violet) 14%, #fff); }
+.msg .who { font: 500 13px/1.3 var(--wide); } .msg .who small { font: 400 11px/1 var(--type); color: var(--soft); margin-left: 6px; }
+.msg p { overflow-wrap: anywhere; } .msg .acts button { font-size: 12px; color: var(--soft); min-height: 32px; } .msg .acts button:hover { color: var(--violet); }
+.spoil { text-align: left; padding: 6px 10px; border-radius: 10px; background: repeating-linear-gradient(45deg, #ddd, #ddd 6px, #eee 6px, #eee 12px); font-size: 13px; }
+.salon-form { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; } .salon-form input[type=text], .salon-form input:not([type]) { flex: 1; min-width: 180px; }

@@ -15,6 +15,7 @@
     "node": ">=20.9"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.25.0",
     "@fontsource-variable/caveat": "6.0.3",
     "@fontsource-variable/newsreader": "6.0.3",
     "@fontsource-variable/zalando-sans": "6.0.2",
